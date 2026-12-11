@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,569 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>MACIE DASHBOARD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font: 'Inter', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --disp: 'Space Grotesk', 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-color: var(--scroll) var(--bg); }
+  body { background: var(--bg); color: var(--text); font-family: var(--font);
+    -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scroll-hi); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  .ic { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; fill: none; flex: none; }
+
+  header { position: sticky; top: 0; z-index: 50; background: var(--header-bg);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border); padding: 13px 20px 12px; }
+  .hrow { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; max-width: 1440px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .mark { width: 31px; height: 31px; border-radius: 9px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--fire1), var(--fire2));
+    box-shadow: 0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width: 17px; height: 17px; color: #fff; }
+  h1 { font-family: var(--disp); font-size: 16.5px; font-weight: 700; letter-spacing: .2px; white-space: nowrap; line-height: 1.15; }
+  h1 small { display: block; color: var(--faint); font-family: var(--font); font-weight: 400;
+    font-size: 10.5px; letter-spacing: 0; }
+
+  .search { position: relative; }
+  .search > .ic { position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--faint); width: 13.5px; pointer-events: none; }
+  input#fSearch { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px 8px 32px; font-size: 13px; font-family: var(--font);
+    width: 200px; transition: border-color .18s, background .18s; }
+  input#fSearch:hover { border-color: var(--border-hi); }
+  input#fSearch:focus { border-color: var(--accent); outline: none; }
+  input#fSearch::placeholder { color: var(--faint); }
+
+  select, .btn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 11px; font-size: 13px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s, color .18s;
+    display: inline-flex; align-items: center; gap: 6px; }
+  select:hover, .btn:hover { border-color: var(--border-hi); background: var(--card-hi); }
+  .btn:active { transform: scale(.97); }
+  .btn.on { border-color: var(--accent); color: var(--accent); background: rgba(94,161,255,.08); }
+
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; max-width: 1440px; margin: 12px auto 0; }
+  .trow { display: flex; align-items: flex-start; gap: 10px; max-width: 1440px; margin: 12px auto 0; }
+  .trow .tabs { flex: 1; margin: 0; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 6.5px 14px;
+    font-size: 13px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, background .18s, color .18s, transform .18s; }
+  .tab:hover { border-color: var(--border-hi); color: var(--text); }
+  .tab .cnt { font-family: var(--disp); font-weight: 600; font-size: 11px;
+    background: var(--cnt-bg); padding: 1.5px 7.5px; border-radius: 99px;
+    font-variant-numeric: tabular-nums; }
+  .tab.on { color: var(--text);
+    background: linear-gradient(135deg, rgba(255,138,61,.15), rgba(255,77,109,.15));
+    border-color: rgba(255,120,90,.45); }
+  .tab.on .cnt { background: rgba(255,120,90,.25); }
+  body.dragging .tab.droppable { border-style: dashed; border-color: var(--accent); }
+  .tab.over { background: rgba(94,161,255,.22); color: var(--text); transform: scale(1.07); }
+
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; max-width: 1440px; margin: 9px auto 0; align-items: center; }
+  .chips .lbl { font-size: 12px; color: var(--faint); margin-right: 2px; }
+  .chip2 { display: inline-flex; align-items: center; gap: 5.5px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px; padding: 4.5px 12px;
+    font-size: 12px; color: var(--muted); cursor: pointer; user-select: none;
+    transition: border-color .18s, color .18s, background .18s;
+    font-variant-numeric: tabular-nums; }
+  .chip2 .ic { width: 12.5px; height: 12.5px; }
+  .chip2:hover { border-color: var(--border-hi); color: var(--text); }
+  .chip2.on { border-color: rgba(240,163,63,.6); color: var(--orange); background: rgba(240,163,63,.08); }
+
+  main { max-width: 1440px; margin: 22px auto; padding: 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 18px; }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    transition: transform .22s cubic-bezier(.2,.7,.3,1), border-color .22s, box-shadow .22s;
+    animation: fadeUp .45s cubic-bezier(.2,.7,.3,1) both; }
+  .card:hover { transform: translateY(-3px); border-color: var(--border-hi);
+    box-shadow: 0 12px 32px var(--shadow); }
+  .card.outlier::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--fire1), var(--fire2)); z-index: 2; }
+  .card[draggable] { cursor: grab; }
+  .card.lifting { opacity: .45; }
+  .card.saved { border-color: var(--green); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .embed { position: relative; width: 100%; aspect-ratio: 4/5; background: var(--embed); }
+  .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .embed .ph { position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(110deg, var(--shim-a) 8%, var(--shim-b) 18%, var(--shim-a) 33%);
+    background-size: 200% 100%; animation: shimmer 1.5s linear infinite; }
+  .embed .ph .ic { width: 30px; height: 30px; color: var(--ghost); stroke-width: 1.6; }
+  @keyframes shimmer { to { background-position-x: -200%; } }
+
+  .meta { padding: 13px 15px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .row1 { display: flex; align-items: center; gap: 7px; font-size: 13px; flex-wrap: wrap; }
+  .handle { color: var(--ghost); cursor: grab; display: inline-flex; }
+  .handle .ic { width: 13px; height: 13px; }
+  .who { font-weight: 600; color: var(--accent); text-decoration: none; }
+  .who:hover { text-decoration: underline; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 500;
+    padding: 2.5px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .badge .ic { width: 10.5px; height: 10.5px; }
+  .badge.bnew { color: var(--pink); border-color: rgba(255,107,157,.45); background: rgba(255,107,157,.07); }
+  .badge.bhorse { color: var(--orange); border-color: rgba(240,163,63,.45); background: rgba(240,163,63,.07); }
+  .badge.bbait { color: var(--accent); border-color: rgba(94,161,255,.4); background: rgba(94,161,255,.07); }
+  .date { margin-left: auto; color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .nums { display: flex; gap: 6px; flex-wrap: wrap; }
+  .num { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    border: 1px solid var(--border); border-radius: 9px; padding: 5px 9px;
+    font-size: 11px; color: var(--muted); }
+  .num .ic { width: 11.5px; height: 11.5px; }
+  .num b { font-family: var(--disp); color: var(--text); font-size: 12.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums; }
+  .num.hot { border-color: rgba(255,122,77,.35); }
+  .num.hot .ic, .num.hot b { color: var(--hot); }
+  .num.x { border-color: rgba(240,163,63,.35); }
+  .num.x .ic, .num.x b { color: var(--orange); }
+  .num.er .ic, .num.er b { color: var(--green); }
+
+  .cap { color: var(--muted); font-size: 12.5px; line-height: 1.55; display: -webkit-box;
+    -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .cap.open { -webkit-line-clamp: unset; }
+  .cap b { color: var(--text); font-weight: 600; }
+  .ai { border-left: 2px solid var(--orange); background: rgba(240,163,63,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); }
+  .ai b { color: var(--orange); font-weight: 600; }
+  .mine { border-left: 2px solid var(--green); background: rgba(63,214,143,.06);
+    padding: 8px 11px; border-radius: 0 10px 10px 0; font-size: 12px; line-height: 1.65;
+    color: var(--muted); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+  .mine.open { -webkit-line-clamp: unset; }
+  .mine b { color: var(--green); font-weight: 600; }
+
+  .srow { display: flex; align-items: center; gap: 7px; }
+  .srow label { font-size: 12px; color: var(--faint); }
+  .status { flex: 1; padding: 6px 9px; font-size: 12.5px; }
+  .status.s未处理 { color: var(--muted); }
+  .status.s拍摄中 { color: var(--orange); border-color: rgba(240,163,63,.5); }
+  .status.s已处理 { color: var(--green); border-color: rgba(63,214,143,.5); }
+  .status.s跳过 { color: var(--red); border-color: rgba(255,92,92,.5); }
+  .abtn { display: inline-flex; align-items: center; gap: 5px; background: var(--inset);
+    color: var(--muted); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 10px; font-size: 11.5px; font-family: var(--font); cursor: pointer;
+    text-decoration: none; transition: color .18s, border-color .18s, transform .1s; }
+  .abtn .ic { width: 12px; height: 12px; }
+  .abtn:hover { color: var(--accent); border-color: rgba(94,161,255,.5); }
+  .abtn:active { transform: scale(.95); }
+
+  .more { text-align: center; margin: 28px 0 44px; }
+  .more button { background: var(--card); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px 30px; font-size: 14px; font-family: var(--font);
+    cursor: pointer; transition: border-color .18s, background .18s; }
+  .more button:hover { border-color: var(--border-hi); background: var(--card-hi); }
+
+  .empty { color: var(--faint); text-align: center; padding: 70px 0; display: flex;
+    flex-direction: column; align-items: center; gap: 12px; font-size: 14px; }
+  .empty .ic { width: 34px; height: 34px; stroke-width: 1.5; color: var(--ghost); }
+
+  footer { color: var(--faint); font-size: 11px; text-align: center; padding: 22px; }
+
+  #toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--card-hi); border: 1px solid var(--border-hi); border-radius: 11px;
+    padding: 11px 20px; font-size: 13px; display: none; z-index: 99; opacity: 0;
+    box-shadow: 0 12px 32px var(--shadow); transition: opacity .2s, transform .2s; }
+  #toast.show { display: block; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.5l7.1-.6z"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+  <symbol id="i-pct" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>MACIE DASHBOARD<small id="updated"></small></h1>
+    </div>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg>
+      <input id="fSearch" placeholder="搜文案 / hashtag / 账号"></div>
+    <select id="fTracker"><option value="">全部 Tracker</option></select>
+    <select id="fComp"><option value="">全部 Competitor</option></select>
+    <select id="fSort">
+      <option value="x">按 爆款倍数 (vs 自家平均)</option>
+      <option value="score">按 Viral Score</option>
+      <option value="er">按 Engagement Rate</option>
+      <option value="comments">按 Comments</option>
+      <option value="likes">按 Likes</option>
+      <option value="date">按 最新日期</option>
+    </select>
+    <button class="btn" id="fVideo"><svg class="ic"><use href="#i-video"/></svg>只看视频</button>
+
+    <a class="btn" href="team.html" target="_top" title="工作台"><svg class="ic"><use href="#i-users"/></svg>工作台</a>
+  </div>
+  <div class="trow"><div class="tabs" id="tabs"></div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+  </div>
+  <div class="chips" id="presets"></div>
+  <div class="chips" id="trends"></div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"><svg class="ic"><use href="#i-search"/></svg>没有符合条件的帖子</div>
+  <div class="more" id="moreWrap" style="display:none"><button id="moreBtn">载入更多</button></div>
+</main>
+<footer>数据来源 Supabase · 每周自动更新 · 状态更改即时同步全团队 · 视频由 Instagram 官方 embed 播放</footer>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "Df61XhsHxio", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "有时候，面子是保住了，机会却一个个错过了\n\n因为不好意思告白，最终错过了喜欢的人；\n因为不好意思争取，最终把机会让给了别人；\n\n因为不好意思拍视频，最终错过了时代的风口\n\n当下躲过了尴尬，后来却多了好多句「早知道」\n\n我们好像总在等\n等准备好了，等更有自信了，等不会出丑了\n\n可自信，往往是做过之后才慢慢长出来的\n\n第一次开口会结巴，\n第一次拍视频会僵硬，\n第一次认真尝试，也可能没有结果\n\n这些都没关系\n\n那些从容表达、勇敢争取的人，\n在最开始也经历过你现在害怕的尴尬，只是他们没有停在那里\n\n不是每一次勇敢，都能马上换来结果，\n但只要迈出那一步，你就能为自己换取机会\n\n比起以后说「早知道我也这样」，\n不如现在先允许自己，笨拙地开始🤍\n\n你有没有一件因为「不好意思」，一直没去做的事？\n\n\\#不怕丢脸 #勇敢 #自媒体 #自我成长 #停止内耗", "transcript": "", "brk": "Hook类型: 痛点直击（“不好意思”引发的错过与遗憾）\n结构: 现象共鸣（不好意思错过机会） → 核心观点（自信是做出来的） → 行动呼吁（允许笨拙开始）\n为什么火: 直击年轻人因面子和完美主义而内耗的心理痛点，引发强烈的情感共鸣。\n改编角度: 结合你从实验室转行做保险的经历，讲述当年如何跨出“不好意思”的第一步，号召想突破现状的年轻人加入。", "my": "有时候，面子是保住了，机会却一个个错过了\n\n因为不好意思开口，错过了一起盘整资产的契机；\n因为不好意思改变，最终把主动权让给了通货膨胀；\n\n因为不好意思跳出打工的圈子，最终留在 lab 领着 3 到 4K 的月薪\n\n当下躲过了不安，后来却多了好多句「早知道」\n\n我们好像总在等\n等存款多一点，等更有把握了，等环境变好了\n\n可改变，往往是迈出第一步之后才慢慢发生的\n\n第一次转行会迷茫，\n第一次面对高净值客户会紧张，\n第一次认真尝试新的行业，也可能遇到卡点\n\n这些都没关系\n\n那些现在越做越轻松的人，\n在最开始也经历过你现在害怕的不安，只是他们没有停在那里\n\n不是每一次尝试，都能马上换来结果，\n但只要开始 restructuring，你就能为自己换取空间\n\n比起以后说「早知道我也这样」，\n不如现在先允许自己，跨出那一步\n\n如果你现在每个月领着 3 到 4K，觉得薪水和努力不成正比，想了解我是怎么转行变成现在的状态的，可以直接私信我聊聊。", "tags": "不怕丢脸, 勇敢, 自媒体, 自我成长, 停止内耗", "bait": false, "type": "Carousel", "likes": 3336, "comments": 9, "er": 4.13, "followers": 80987, "date": "2026-11-19", "url": "https://www.instagram.com/p/Df61XhsHxio/", "video": false, "ratio": 0, "score": 4.15, "status": "未处理", "x": 4.7}, {"id": "DfpPjBDuyBX", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【神图】，我把另外20个修图指令发你！🔥\n\n#chatgpt #修图 #p图 #photoedit #修图指令 #ai修图 #chalette #gpt", "transcript": "拍照的照片先不要刪掉这五个Touch Beauty的指令把你的肺片变成图踢这个指令照片一秒变清晰踢这个指令头发挡点也有了救踢这个指令把你的眼睛打开踢这个指令表情不自然也不怕踢这个指令不用再自己动手调色我整理出另外二十个指令留言 神服 我发给你", "brk": "Hook类型: 痛点直击+免费福利诱饵\n结构: 抛出拍照废片痛点 → 逐一展示AI救图指令效果 → 引导评论区留言领资料\n为什么火: 精准切中用户“照片拍不好又不会P图”的痛点，用具体指令展示立竿见影的效果，并用私信钩子引导高互动。\n改编角度: 针对想转行或找副业的年轻人，用“打工薪水不高、努力不成正比”的痛点做Hook，展示“入行两年收入翻倍”的成长指令，引导留言聊聊。", "my": "保单的保费先不要马上签掉\n\n很多人以为\n要解决保费太高的问题\n只能把整张保单退掉重新买\n或者减少很多保障\n\n其实不是\n真正的原因是\n你没有做保单的 restructuring\n\n我整理出三个 business owner 常常在用的调整方法\n\n第一个方法\n是 reduce premium at the same time maintain the coverage\n看你现有的保障在哪里\n在不减低 coverage 的情况下\n把每个月的 premium 减下来\n这样每个月现金流比较轻松\n\n第二个方法\n是 shorten payment term\n把原本要缴很久的保费\n缩短成 for 10 years only\n缴费期短一点\n后面就不用一直担心保单的事\n\n第三个方法\n是 improve the coverage with similar premium\n拿你手上已经有的东西来做调整\n比如你的 existing cash value 233K\n可以 settle the half of the premium already\n用这个方法\n保费直接降了一半\n\n以前有很多 business owner\n手上的保单每年一直在还很高的钱\n可是保障到底够不够其实不清楚\n卡在不知道要怎么动里面的数字\n\n用对 restructuring 的方法以后\n每个月的 commit 变少\n保障反而留住\n\n如果你想看看自己的保单能不能这样调整\n私信我\n我们来看你的保单现状是怎样", "tags": "chatgpt, 修图, p图, photoedit, 修图指令, ai修图, chalette, gpt", "bait": true, "type": "Video", "likes": 611, "comments": 604, "er": 1.5, "followers": 80987, "date": "2026-11-12", "url": "https://www.instagram.com/p/DfpPjBDuyBX/", "video": true, "ratio": 0, "score": 2.99, "status": "未处理", "x": 3.4}, {"id": "DfJJDi7RTAt", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "你开始变强大的5个表现，看看自己有吗？\n\n#女性成长 #个人成长 #女强人 #自我提升 #赚钱 #人间清醒 #认知觉醒 #强者思维 #chalette", "transcript": "If I ever ever fall down one time, I'mma keep going on Cause I know I'm a champion and if I take a ticket and I'll still ride till the bitter end of time", "brk": "Hook类型: 身份共鸣\n结构: 黄金前3秒强者宣言 → 引出个人成长清单 → 号召对号入座\n为什么火: 情绪价值拉满，用“变强大”的痛点词吸引渴望突破现状的年轻人\n改编角度: 结合你从实验室销售转行、收入翻倍的经历，讲讲“真正开始变强大的3个表现：敢跳出低薪舒适圈”。", "my": "跌倒一次，我还是会继续走下去，因为我知道自己不会停下。\n\n很多人以为，想守护好财富或者改变现状，一定要一开始就拿出一大笔资金，或者把手头所有的保单全部取消掉。\n\n其实不是这样的，真正要做的是重新梳理。\n\n第一，重新审视现有的保障。把不需要的保费减下来，同时把重要的保额维持在适当水平，把钱花在真正需要的地方。\n\n第二，缩短缴费的年期。比如选择 for 10 years only，不用拉长几十年来慢慢还，压力会小很多。\n\n第三，善用手头已有的资产。比如 with your existing cash value 233K can settle the half of the premium already，直接用来抵扣一部分保费，不用额外掏出全部现金。\n\n以前很多高净值客户面对复杂的财务状况时，常常不知道该怎么规划，保单买了一大堆却不知道真正能保什么。\n\n调整之后，不仅保费变得合理，保障也更全面，资产传承更加清晰有条理。\n\n如果你也想看看目前的保障和资产规划是不是需要调整，可以直接私信我，我们来聊聊适合你的方案。", "tags": "女性成长, 个人成长, 女强人, 自我提升, 赚钱, 人间清醒, 认知觉醒, 强者思维, chalette", "bait": false, "type": "Video", "likes": 2107, "comments": 8, "er": 2.61, "followers": 80987, "date": "2026-10-31", "url": "https://www.instagram.com/p/DfJJDi7RTAt/", "video": true, "ratio": 0, "score": 2.63, "status": "未处理", "x": 3.0}, {"id": "DgH0Xq6kwzl", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "什么是蠢？就是一边渴望改变，一边拒绝行动。\n\n你有没有发现？\n\n很多时候，真正限制我们的，不是能力不够，也不是机会太少，而是我们总想用原来的自己，去换一个不一样的人生。\n\n嘴上说着想改变，行动却永远停留在舒适圈。\n\n害怕失败、害怕被拒绝、害怕做不好，结果就是一年又一年过去，生活还是老样子。\n\n要知道：想法不会改变现状，行动才会。\n\n你不需要等到准备好才开始，也不需要一开始就做到完美，\n\n因为很多答案都是在行动的过程中慢慢找到的。\n\n你想要的生活，不会因为你想得够久就自动出现。\n\n从今天开始，少一点犹豫，多一点行动。\n\n一年后的你，会感谢今天愿意踏出第一步的自己✨\n\n收到回复一个【OK】\n\n\\#自我成长 #女性成长 #自我提升 #创业思维 女性创业", "transcript": "", "brk": "Hook类型: 痛点直击/身份共鸣\n结构: 犀利指出现状痛点 → 分析不改变的根源 → 呼吁立即行动并给互动钩子\n为什么火: 用大实话戳中打工人想改变又不敢动的心态，引发强烈共鸣与评论区互动\n改编角度: 结合你从实验室转行做保险的真实经历，对薪水3-6K、想突破现状的年轻人进行心灵鸡汤式唤醒与招募引流", "my": "很多高净值客户问过我，为什么资产明明有 3M 还是觉得不够。\n\n很多人以为，财富规划就是买最贵的保单。\n\n其实不是，真正让资金缩水的，是保单里隐藏的冗余成本。\n\n我们帮 business owner 做保单 restructuring，其实很简单。\n\n第一点，Reduce premium at the same time maintain the coverage。\n\n很多老板的保单买了很多年，保费很高，但是保障内容已经过时。\n\n我们帮他们把不必要的支出砍掉，在维持原来保障的同时，把每个月的保费降下来。\n\n第二点，Shorten payment term。\n\n很多人不知道保单可以不用供一辈子。\n\n像我们常做的规划，保费供 10 years only 就能把保障做足。\n\n比如 1M coverage，保费 4166.7/ month for 10 years only。\n\n第三点，Improve the coverage with similar premium。\n\n不用增加预算，就能把医疗或者严重疾病的限额拉高。\n\n比如 500K coverage 的方案，保费是 2333.3/ month。\n\n如果手上现有 cash value 233K，还可以直接拿来 settle half of the premium already。\n\n以前很多高净值客户，以为调整保单要把旧的全部退掉重新来。\n\n其实只要看清现有的 cash value 和保障，就能重新组合。\n\nHey xxx，如果你想看看现有的保单能不能优化，私信我，我们聊聊。", "tags": "自我成长, 女性成长, 自我提升, 创业思维", "bait": false, "type": "Carousel", "likes": 1708, "comments": 14, "er": 2.13, "followers": 80987, "date": "2026-11-24", "url": "https://www.instagram.com/p/DgH0Xq6kwzl/", "video": false, "ratio": 0, "score": 2.16, "status": "未处理", "x": 2.4}, {"id": "DgOiSBnHwur", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "成年人最累的，可能就是一直等别人变成自己想要的样子！\n\n如果你真的有那么多时间去改造别人，\n不如把这些时间用来改变自己\n\n让别人做别人，让自己做自己，不要随意介入别人的事\n\n不八卦！不窥探！不勉强！不逼迫！\n\n成年人的世界不做改造，只做筛选\n\n#成长 #关系 #情感 #清醒", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 痛点引入(成年人累) → 核心观点(停止改造别人) → 筛选原则(只做筛选)\n为什么火: 直击成年人在人际关系中的内耗痛点，引发强烈共鸣与转发。\n改编角度: 借用“成年人不做改造只做筛选”的逻辑，切入招募或高净值客户拒绝无效沟通的筛选心态。", "my": "成年人最累的，可能就是一直等手上的保单变成自己想要的样子。\n\n很多人以为，要改善财务状况，就必须花很多钱把手上的保单全部退掉重买，或者重新背负新的压力。\n\n其实不是。真正能解决问题的，是帮现有的保单做 restructuring。\n\n今天分享三个专业做法。\n\n第一，reduce premium at the same time maintain the coverage。\n通过重新规划，在维持原有保障的前提下，把每个月的保费降下来。\n不需要增加额外负担，每个月的支出立刻减轻。\n\n第二，shorten payment term。\n把缴费期限缩短。\n比如 for 10 years only，不用拉长几十年，让财务压力更集中在有能力的黄金时期。\n\n第三，improve the coverage with similar premium。\n用同样的保费，把保障范围做得更好。\n比如 medical coverage 做到 3M per year，或者加上 life+ CI protection。\n最后还可以用你现有的 cash value 233K 直接 settle 掉半数的保费。\n\n以前很多高净值客户，觉得保单买了就只能放着，每个月白白付很多钱，却不知道怎么调整。\n\n懂得用 restructuring 之后，不仅保费降低了，保障还更全面，整个财务组合都在掌握之中。\n\n如果你想看自己的保单能不能这样调整，直接私信我，我们来做个专业诊断。", "tags": "成长, 关系, 情感, 清醒", "bait": false, "type": "Carousel", "likes": 1295, "comments": 2, "er": 1.6, "followers": 80987, "date": "2026-11-27", "url": "https://www.instagram.com/p/DgOiSBnHwur/", "video": false, "ratio": 0, "score": 1.61, "status": "未处理", "x": 1.8}, {"id": "DetkYCEDUxC", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【AI剪辑】，我发你我的秘密！🤫㊙️\n\n#ai #codex #自动剪辑 #ai剪辑 #chatcut #chalette", "transcript": "不要打野你現在看到的字幕我人物旁邊的描邊我後面展示的圖片還有我手上這兩個會旋轉的Logo都是我用一句話讓AI幫我剪輯製作的就算今天你不會剪輯或會設計Videos的畫面也可以輕輕鬆鬆做到我這樣子的特效如果你也想要學會只要用AI實現自動剪輯在下面考驗一個AI剪輯我發你我的秘密", "brk": "Hook类型: 痛点直击+工具悬念\n结构: 抛出小白剪辑痛点 → 亮出AI全自动特效成果 → 引导留言领秘籍\n为什么火: 用“一句闲话搞定复杂特效”直击新手不会剪辑的痛点，引流钩子清晰。\n改编角度: 针对月薪3-6K想转行的人，用“不会销冠话术也能年薪翻倍”切入，评论区留言领招募秘籍。", "my": "不要看你现在看到的画面，我入行做保险以前，在实验室做了 5 年，薪水还是只有 3K 到 4K。\n\n很多人以为，要转行做高端财务规划，一定要有 banking line 的背景，或者一开始就要懂很多复杂的投资组合。\n\n其实不是，只要态度对，有 1 到 2 年的工作经验，普通人也能转型。\n\n我们来看看做这个行业，真正可以做的 3 个方向。\n\n第一，帮高净值客户做人寿保险。\n保费是 RM 20,000 一年起，主要搭配严重疾病保障。\n用 1 对 1 的培训带你上手，第一年可以赚回之前打工的收入，第二年开始翻倍。\n\n第二，帮企业老板做保单 restructuring。\n可以在维持保障的同时减少保费，或者缩短缴费期。\n这是一个越做越轻松的行业，前提是首 1 到 2 年要努力。\n\n第三，处理遗嘱和信托传承。\n遗嘱服务是 RM 1,000 起，信托传承是 RM 3,000 起。\n通过专业规划，守护客户的财富和传承。\n\n我刚入行第一年，每个月大概 4K。\n第二年做一样的东西，收入达到 10K。\n\n以前在实验室薪水和努力不成正比，卡在低收入。\n用对方法以后，越做越轻松，第二年收入就翻倍。\n\n如果你也想了解这个行业，私信我，我们可以聊聊。", "tags": "ai, codex, 自动剪辑, ai剪辑, chatcut, chalette", "bait": true, "type": "Video", "likes": 204, "comments": 326, "er": 0.65, "followers": 80987, "date": "2026-10-20", "url": "https://www.instagram.com/p/DetkYCEDUxC/", "video": true, "ratio": 0, "score": 1.46, "status": "未处理", "x": 1.6}, {"id": "DeZM2hkzkW1", "tracker": "MACIE DASHBOARD 竞对", "competitor": "normanpang668", "caption": "赚钱靠本事 守钱靠纪律😤\n#normanpang #彭建伟 #npg #正能量 #reels", "transcript": "有一個問題我分享的你看看現在你這麼花錢你說不夠清晰你有想過嗎如果窮到沒錢吃飯的時候你就會知道你曾經很大手不去花錢的時候有多難賺回來的錢過了人你試過了你就會知道因為窮我們會被人看不起你要記住一件事當你有1萬元的時候你要過1千元的日子當你有1千元的時候你要過100元的日子可以在家裡吃的沒有出去大喝大吃還沒遇到囚謀年紀輕輕越投賺錢越味道洗光急用錢的時候沒有人會可憐你的你要記住這一點", "brk": "Hook类型: 痛点直击 / 身份共鸣\n结构: 犀利戳中无节制消费的现状 → 讲述没钱时遭人看不起的残酷现实 → 给出「有1万过1千」的守钱纪律金句\n为什么火: 用极具警醒和扎心的现实大实话，引发年轻人对月光和财务危机的强烈焦虑与共鸣\n改编角度: 结合高净值保单重组与守钱理念，劝诫3-6K工薪族趁早规划财务，避免急用钱时求助无门", "my": "你的 legacy matters: 保障要怎么规划才够稳。\n\n很多人以为，保费一定要花很多钱，才能买到完整的保障。\n\n其实不是。\n\n我们是 specialize in restructuring，帮 business owner 重新整理保单。\n\n方法一：Reduce premium at the same time maintain the coverage。\n保费降低，但是原本的保障完全没有少。\n只要看你现在手上有多少 existing cash value。\n像之前有客户的 cash value 有 233K，就已经可以 settle half of the premium already。\n\n方法二：Shorten payment term。\n不用长期被保单绑住。\n把缴费期缩短，for 10 years only。\n时间到了，后面的保障就稳稳跟着你。\n\n方法三：Improve the coverage with similar premium。\n用同样的预算，把 Medical coverage 升级到 3M per year。\n或者帮家人一起规划，for daughter monthly premium is RM250，for mother monthly premium is RM333.33。\n让一家人的风险都有人扛。\n\n以前很多人买保险，都是胡乱买一通，结果保费很高，保障却不清楚。\n现在懂得做 restructuring 以后，不用多花冤枉钱，保障一样很全面。\n\nHey xxx, 有空可以把手上的保单发给我。\n我们来看看怎么帮你 restructuring。", "tags": "normanpang, 彭建伟, npg, 正能量, reels", "bait": false, "type": "Video", "likes": 4033, "comments": 28, "er": 1.2, "followers": 338321, "date": "2026-10-12", "url": "https://www.instagram.com/p/DeZM2hkzkW1/", "video": true, "ratio": 0, "score": 1.22, "status": "未处理", "x": 3.1}, {"id": "Dfw67T6H7Xl", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "一家人到上海，解鎖了一次上海復古美學。♥️\n\n第一次帶 Papa Mama 一起化妝、做造型，\n必須誇誇這個蘇州團隊的妝髮！\n\n自然、通透、細緻，\n每個人的妝都很適合自己，\n沒有那種一秒認不出自己的網紅妝。👌🏼\n\n但還真的得說，\n花了一萬多人民幣，攝影師的技術就……普普。\n甚至覺得我們自己隨手拍的 BTS，\n角度還更好看一些。\n\n有點替這麼美的妝髮可惜了，\n也有點後悔沒把自己的相機帶上。\n\n不過，照片歸照片。\n能帶著 Papa Mama 一起打扮得漂漂亮亮，\n在上海留下這樣的回憶，\n這個 experience，還是覺得很值得。\n\n照片沒拍到滿分，回憶卻是滿分。\n\n能陪他們一起體驗、一起開心，\n才是這趟最值得的部分。♥️\n\n#TziaaaFamily #tziaaachina", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 晒出带父母旅游的体验 → 吐槽高额消费却踩雷的遗憾 → 升华陪伴家人的核心价值\n为什么火: 用真实的高额消费踩雷引发共鸣，同时用“带父母体验”的情感内核打动读者。\n改编角度: 结合带父母旅游的温情体验，切入趁父母还年轻、有能力时为他们做好医疗与财务保障，让爱不留遗憾。", "my": "带父母做保障规划，真的有很多细节要懂。\n\n很多人以为，买保险就是要花大笔钱，要把家里每个人的保障全部重新买过。\n\n其实不是，只要懂得调整保单，就能在不增加预算的情况下把保障做好。\n\n今天分享三个很多高净值客户都在用的保单 restructuring 方法。\n\n第一个方法是，降低保费同时维持原本的 coverage。\n\n我们先看你手头上现有的保单，把重复或者不必要的保费拿掉，把钱花在刀口上。\n\n第二个方法是，缩短 payment term。\n\n像很多人选 10 年缴费期，for 10 years only，不用供一辈子，压力小很多。\n\n第三个方法是，用手头现有的 cash value 来抵扣。\n\n比如你的 existing cash value 有 233K 的话，可以直接 settle 掉半数的 premium 已经可以了。\n\n像我有一位 52 岁的女客户，本身是上市公司高层，年收入大概 1 百万。\n\n她由丈夫介绍找到我，第一句问的是可以怎么帮她规划保障。\n\n最后帮她做了人寿和严重疾病保额 1 百万，保费是 50K per year。\n\n以前很多人买保险，都是乱乱买一堆，每年给一堆冤枉钱，保障却不够全面。\n\n现在懂得做 portfolio restructuring 以后，不但保费可以减轻，coverage 还更好。\n\n如果你也想看一看手头上的保单能不能这样调整，可以直接私信我聊聊。", "tags": "TziaaaFamily, tziaaachina", "bait": false, "type": "Carousel", "likes": 2209, "comments": 21, "er": 1.08, "followers": 206143, "date": "2026-11-15", "url": "https://www.instagram.com/p/Dfw67T6H7Xl/", "video": false, "ratio": 0, "score": 1.1, "status": "未处理", "x": 22.0}, {"id": "DfzDF84Ef1e", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "一身復古，一眼上海。\n\n如 Mama 所說：「來過、看過，上海。」\n也留下屬於我們的上海記憶。\n\n#tziaaachina #tziaaafamily #shengyixtzia", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 视觉呈现（复古上海风） → 情感金句（Mama的话） → 留下记忆与生活方式展示\n为什么火: 通过高品质的复古视觉与走心情感文案，引发受众对高品质生活与家族传承的向往。\n改编角度: 结合高净值客户追求的生活品质或团队伙伴的成长蜕变，展示保险带来的财富自由与生活方式。", "my": "40 岁以后，很多人以为资产够多就不用做传承规划。\n\n大多数人以为，只要把钱放在银行或者投资里，家人以后自然能拿到。\n\n其实不是，没有做好信托传承，资产分配会有很多麻烦。\n\n我们要做的第一件事是，梳理现有的保单。\n把不需要的保费减掉，同时维持原有的 coverage。\n这样能帮 business owner 节省现金流，把钱用在对的地方。\n\n第二件事是，缩短缴费年期。\n比如 for 10 years only，不用长期绑死资金。\n用现有的 cash value，甚至可以直接 settle 一半的 premium。\n这样压力小很多，保障却更完整。\n\n第三件事是，做好遗嘱和信托规划。\n让资产更有控制权，按照自己的想法分配给下一代。\n费用也很明确，遗嘱服务 RM1,000 起，信托传承 RM3,000 起。\n把风险降到最低，让家人真正安心。\n\n以前很多高净值客户，资产管理得很分散，也不知道保单到底保什么。\n用对方法梳理后，不仅保障更清楚，传承也更有规划。\n\n如果你也想知道自己的保单和资产该怎么调整，可以私信我。\n我们约个时间，聊聊你的保障规划。", "tags": "tziaaachina, tziaaafamily, shengyixtzia", "bait": false, "type": "Carousel", "likes": 2195, "comments": 19, "er": 1.07, "followers": 206143, "date": "2026-11-16", "url": "https://www.instagram.com/p/DfzDF84Ef1e/", "video": false, "ratio": 0, "score": 1.09, "status": "未处理", "x": 21.8}, {"id": "De6m2ZEn4kV", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "Slow days in Hanoi 🇻🇳\n\n#hanoi #vietnam #trip #slowday", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 慢节奏风景画面 → 独特异国生活切片 → 情绪共鸣文案\n为什么火: 用高品质的异国慢生活切片，精准击中都市奋斗者对松弛感与自由的向往。\n改编角度: 结合你从实验室销售转行、年收入从3K翻倍至10K的真实经历，用“努力后终于能享受慢生活”的反差感切入招募。", "my": "Hanoi 的 slow days，我花了 RM20,000 在这里停了几天才发现。\n很多人以为，高净值客户做财富传承，一定要把手上的资产全部卖掉重新配置。\n其实根本不用，问题往往出在保费太高，却没有对到真正需要的 coverage。\n我们 specialize 的 restructuring 帮 business owner 解决这个问题：\n* 第一个方法：Reduce premium at the same time maintain the coverage。保费降下来，但是原本的保障完全没有少。\n* 第二个方法：Shorten payment term。把缴费年期缩短，比如 for 10 years only，不用一直绑着长期合约。\n* 第三个方法：Improve the coverage with similar premium。用同样的预算，把 medical coverage 或者是 life+ CI protection 做更好的提升。\n以前很多 business owner 买保单，每年卡在很重的 commitments 里面，资金动弹不得。\n用对方法 restructuring 之后，不仅保费减轻，连 existing cash value 都能拿来善用。\n想了解怎么帮你的保单做 restructuring，私信我。", "tags": "hanoi, vietnam, trip, slowday", "bait": false, "type": "Carousel", "likes": 842, "comments": 8, "er": 1.05, "followers": 80987, "date": "2026-10-25", "url": "https://www.instagram.com/p/De6m2ZEn4kV/", "video": false, "ratio": 0, "score": 1.07, "status": "未处理", "x": 1.2}, {"id": "DelF7QZlURp", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【风扇】，我把我的制作流程发给你😉㊙️\n\n#风扇变装 #trend #ai #aivideo #higgsfield #chalette", "transcript": "", "brk": "Hook类型: 悬念/利益诱饵\n结构: 视觉变装展示 → 引导留言互动 → 给出私信承诺\n为什么火: 用直观的AI视觉反差抓眼球，结合“留言发流程”的低门槛互动设计，高效引导私信转化。\n改编角度: 拍一段打工族3K薪水与保险2年10K的视觉反差变装，文案引导留言【转行】获取1对1成长指南。", "my": "保障规划是 300K 年收入以上的家庭最常遇到的大难题。\n\n很多人以为，要做全面的保障规划，必须要花大笔钱把现有的东西全部换掉。\n\n其实不是。\n\n我们专长做保单 restructuring。\n\n来看 3 个具体方法。\n\n第一个方法是：reduce premium at the same time maintain the coverage。\n\n帮高净值客户看现有保单，在保额不变的情况下，把不必要的开销减下来。\n\n第二个方法是：shorten payment term。\n\n把缴费年期缩短。\n\n就像跟 52 岁高管客户规划的那样，保费是对于 10 years only。\n\n第三个方法是：improve the coverage with similar premium。\n\n用同样的保费，把医疗保障拉高到 annual limit 3M。\n\n或者是按这个方案：\n* Min life coverage: 12K\n* Annual limit: 3M\n* Lifetime limit: No limit\n* Room & board: 200/ day\n* Pre-hospitalisation consultation: 90 days\n* Post-hospitalisation treatment: 200 days\n* Outpatient dialysis/ cancer/ emergency accidental treatment\n* Outpatient MRI/PET scan: Limit 5K/ year\n* Intraocular lens: Limit 8K/ lifetime\n\n以前客户自己看保单常常一团乱，不知道保障够不够，缴费期又长。\n\n用对 restructuring 的方法以后，保费减下来了，保障留在身边，缴费年期也变短了。\n\n想了解怎样做保单 restructuring，私信我。", "tags": "风扇变装, trend, ai, aivideo, higgsfield, chalette", "bait": true, "type": "Video", "likes": 387, "comments": 112, "er": 0.62, "followers": 80987, "date": "2026-10-17", "url": "https://www.instagram.com/p/DelF7QZlURp/", "video": true, "ratio": 0, "score": 0.89, "status": "未处理", "x": 1.0}, {"id": "DgZ7hDzp4K_", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "收到留言【OK】，祝大家都能成为更好的自己✨\n\n#女性成长 #女性力量 #个人成长 #顶级思维 #自我提升 #赚钱", "transcript": "這個才是女性的頂級思維第一 努力賺錢這個世界不是所有事情都公平不要一直糾結公布公平把精力放在自己身上你越努力就越有選擇的底氣第二 時刻保持學習不是說你畢業了離開學校了就不用學習了即使已經工作開始賺錢也要不斷學習提升自己的認知和能力讓自己更值錢第三 打敗拖延證千萬不要覺得拖延是一件小事今天的事情拖到明天明天又有新的事情越堆越多最後什麼都做不完一直這樣拖著你就很難把事情做好第四 一定要控制情緒千萬不要被不喜歡的人和事左右情緒別人的一句話一件事不值得你一整天都不開心把心思放回自己身上過好自己的生活第五 保持善良做人要知事故而不事故看懂了人形事故依然願意真誠待人但是 你的善良必須要有風茫要懂得拒絕不能讓別人一再挑戰你的底線收到的話再下面寫一個OK祝大家都能成為更好的自己", "brk": "Hook类型: 身份共鸣\n结构: 引入女性顶级思维(1-5点) → 总结提升 → 引导评论扣1互动\n为什么火: 踩中当代年轻人渴望成长与摆脱现状的心理，列点清晰且情绪价值拉满\n改编角度: 结合转行心路，讲“月薪3-4K打工仔如何靠提升认知与选择，在保险行业实现收入翻倍”", "my": "薪水和努力不成正比\n很多人在实验室做了5年\n薪水还是在3到4K\n打工的人常常觉得努力没有回报\n其实问题往往出在选择和方向上\n第一\n薪水和努力不成正比的时候\n要想办法改变现状\n不要一直在不适合的行业浪费时间\n把精力放在能看到成长和回报的地方\n你越有能力\n选择的底气就越多\n第二\n时刻保持学习\n不是说毕业离开学校了就不用学习了\n即使已经开始工作赚钱\n也要不断提升自己的专业认知和能力\n了解高净值客户的需求\n让自己的专业度更值钱\n第三\n打败拖延症\n千万不要觉得拖延是一件小事\n今天的工作拖到明天\n事情越堆越多\n最后什么都做不完\n一直这样拖着\n你就很难在首1到2年做出改变\n第四\n一定要控制情绪\n千万不要被工作中的挫折左右情绪\n客户的一句拒绝或暂时的不理解\n不值得你一整天都不开心\n把心思放回自己身上\n过好自己的生活\n第五\n保持善良\n做人要知世故而不世故\n看懂了别人的需求依然愿意真诚待人\n但是你的专业服务必须要有原则\n要懂得帮客户做好风险规划\n不能让不合适的保单挑战客户的财务底线\n加入我\n有1对1的培训\n第一年收入跟之前打工的收入持平\n每个月大概4K\n第二年做一样的东西\n收入达到10K\n这是一个越做越轻松的行业\n前提是首1到2年要努力\n想了解这行业或想做保障规划的\n私信聊", "tags": "女性成长, 女性力量, 个人成长, 顶级思维, 自我提升, 赚钱", "bait": true, "type": "Video", "likes": 631, "comments": 18, "er": 0.8, "followers": 80987, "date": "2026-12-01", "url": "https://www.instagram.com/p/DgZ7hDzp4K_/", "video": true, "ratio": 0, "score": 0.85, "status": "未处理", "x": 1.0}, {"id": "DgkkMSlEgAa", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "那天，他問我：\n 「妳努力的動力是什麼？」 \n「有沒有什麼東西，是達標以後特別想買給自己的？」\n\n想了很久，真的沒有誒。\n\n有沒有一種可能， \n我每天那麼努力，想讓自己變得更好， \n是因為我真的很喜歡、也很欣賞你。\n\n希望在你越來越厲害的路上， \n我也沒有停止成長。\n\n希望我們始終能在同一個頻率上， \n懂彼此的追求，理解彼此的辛苦， \n有說不完的話，也有一起期待的未來。\n\n這樣，我們就可以一直膩在一起。\n\n我的動力好像有點搞笑， \n也沒有什麼很了不起的理由。\n\n只是這麼多年了， \n我依然很喜歡和你並肩的感覺。 \n也依然想成為那個， \n讓你覺得有我在身邊，真好的人。\n\n119個月了， 還是很喜歡你。 \n也還是很想和你一起，成為更好的我們。\n\n119個月快樂。🤍\n\n#shengyixtzia", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 抛出自我反思 → 吐露真实成长动力 → 表达双向奔赴与陪伴 → 升华情感收获共鸣\n为什么火: 用细腻真挚的情感表达击中都市人群对高质量伴侣关系与共同成长的向往。\n改编角度: 结合转行心路历程，讲自己从月入3-4K到年入翻倍的动力，其实是为了跟上优秀伴侣的步伐，引发奋斗青年的共鸣。", "my": "那天，他問我：妳努力的動力是什麼？\n\n很多人以為，做保險就是要拼命去找新客，或者每天追著別人買單。\n\n其實不是這樣的。\n\n我們做這行，每天跟高淨值客戶對接，看過太多資產傳承跟家庭保障的現實，才發現努力的真正意義，是在於讓自己更有底氣。\n\n今天聊三個很多人忽略的規劃方向。\n\n第一點，是幫自己做保單 restructuring。\n很多 business owner 手頭上有很多舊保單，保費很重。\n我們可以幫你 reduce premium at the same time maintain the coverage，甚至 shorten payment term。\n這樣做的好處，是不用花多餘的錢，就能把保障做更好。\n\n第二點，是看清楚現有的 cash value。\n就像我之前幫客戶處理的那樣，existing cash value 233K can settle the half of the premium already。\n不用一次拿出一大筆現金，一樣可以做到 1M coverage。\n保費是 4166.7/ month，而且 for 10 years only。\n把現金流顧好，生意跟家庭才能走得更長遠。\n\n第三點，是把一家人的醫療保障一起做好。\nFor daughter, monthly premium is RM250。\nFor mother, monthly premium is RM333.33。\nAnnual limit 3M，lifetime limit no limit。\n老人家跟小朋友的保障都在裡面，這樣看病才不會有壓力。\n\n以前我也在 lab 做過 5 年，薪水還是只有 3 到 4K，每天覺得薪水和努力不成正比。\n後來轉進保險，第一年大約 4K，第二年就到了 10K。\n這是一個越做越輕鬆的行業，前提是首 1-2 年要努力。\n\n如果你也想了解怎樣做 restructuring，或者想知道自己的保單能不能優化。\n\n私信我，我們約個時間聊聊。", "tags": "shengyixtzia", "bait": false, "type": "Carousel", "likes": 1419, "comments": 4, "er": 0.69, "followers": 206143, "date": "2026-12-05", "url": "https://www.instagram.com/p/DgkkMSlEgAa/", "video": false, "ratio": 0, "score": 0.69, "status": "未处理", "x": 13.8}, {"id": "DgnGg53zo1H", "tracker": "MACIE DASHBOARD 竞对", "competitor": "normanpang668", "caption": "HYROX 第一次参加,完成时间 1:31:32,我对自己非常满意。两个月的训练,我和好朋友 Kenny Low刘国辉互相督促、互相打气,从怀疑自己做不做得到,到最后一起完成。这一次是起点,下一次我会继续努力,做得更好!", "transcript": "", "brk": "Hook类型: 身份共鸣/展示成果\n结构: 参赛痛点与怀疑 → 互相督促的训练过程 → 达标后的自我突破与感悟\n为什么火: 用真实完赛的时间节点和兄弟同行的热血故事，激发了普通人对挑战自我的渴望。\n改编角度: 讲述自己从实验室打工仔转行保险，第一年收入4K到第二年破10K的突破历程，共鸣年轻人对现状的不甘。", "my": "第一次参加就做到，完成时间 1 小时 31 分钟，我对自己非常满意。\n\n很多人以为，保单规划和财富传承是一件很复杂、要花很多钱，或者要把现有的保障全部换掉才能开始的事情。\n\n其实不是。\n\n往往问题出在没有找对方向，不知道怎么用现有的保单和资产来做 restructuring。\n\n这里有 3 个我们帮 business owner 做保单重组的方法。\n\n第一个方法是，在保持原有 coverage 的同时，把 premium 降下来。很多高净值客户以前买的保单，其实有很多重复的保障，我们帮他们把不必要的去掉，每个月可以省下不少钱。\n\n第二个方法是，把 payment term 改短。很多保单要供一辈子，其实只要规划好，改成供 10 years only，压力就会小很多。\n\n第三个方法是，用现有的 cash value 来抵扣。比如用你手头上已经有的 cash value 233K，就可以直接 settle 掉一半的 premium，不用额外拿出一大笔现金。\n\n以前很多 business owner 买保险时，都是一张一张乱买，每年花很多钱，但保障到底够不够其实不清楚。\n\n用对方法重组之后，不仅保费降低了，连 legacy 传承和资产分配也变得更有控制权。\n\n如果你想看一下自己手头上的保单能不能做 restructuring，可以私信我，我们来聊聊。", "tags": "", "bait": false, "type": "Image", "likes": 2115, "comments": 21, "er": 0.63, "followers": 338321, "date": "2026-12-06", "url": "https://www.instagram.com/p/DgnGg53zo1H/", "video": false, "ratio": 0, "score": 0.64, "status": "未处理", "x": 1.6}, {"id": "DgRPUv3IIxP", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【光效】，我把Prompt发给你！🔥\n\n#chatgpt #修图 #p图 #photoedit #修图指令 #ai修图 #ailighting #氛围感", "transcript": "Rembrandt, clamshell, split lighting, high key, Venetian blinds, hardtop light, low key, direct flash, dappled light, overcast soft light, golden hour, sodium vapor, fluorescence, practicals only, candle light, fire light, moonlight, flashlight, under lighting, red emergency, lightning flash, backlit silhouette, rim light, colored gels.", "brk": "Hook类型: 行业黑话/专业清单直击痛点\n结构: 罗列高阶专业术语 → 激发求知与收藏欲 → 引导留言获取\n为什么火: 用密集的专业干货迅速建立权威感，极大地激发了用户的收藏和互动率\n改编角度: 盘点高净值客户最常踩的3大保单重组(Restructuring)误区，评论区留暗号获取保单体检表。", "my": "Medical coverage is 3M per year\n\n很多人以为，保单买完就定型了，完全没办法调整\n只能每年乖乖交高额保费\n\n其实不是这样\n我们专长做保单 restructuring，能帮 business owner 解决这个问题\n\n✅ 第一，reduce premium at the same time maintain the coverage\n不用增加预算，直接把每个月的保费降下来，原有的保障全部保留\n\n✅ 第二，shorten payment term\n把漫长的缴费期缩短，让财务压力集中在前面，后面就轻松很多\n\n✅ 第三，improve the coverage with similar premium\n用同样的保费，把里面的医疗和严重疾病保障直接升级\n\n以 500K coverage 来说，premium 是 2333.3/ month for 10 years only\n如果是 1M coverage，premium 是 4166.7/ month for 10 years only\n而且 with your existing cash value 233K can settle the half of the premium already\n\n以前大家总觉得保单买贵了只能硬撑，或者干脆不管它\n用对 restructuring 方法以后，不仅保费降低，缴费期也缩短了\n\n如果你手上有保单想重新规划\n私信我，我们来聊聊怎么帮你的保障做 restructuring", "tags": "chatgpt, 修图, p图, photoedit, 修图指令, ai修图, ailighting, 氛围感", "bait": true, "type": "Video", "likes": 315, "comments": 62, "er": 0.47, "followers": 80987, "date": "2026-11-28", "url": "https://www.instagram.com/p/DgRPUv3IIxP/", "video": true, "ratio": 0, "score": 0.62, "status": "未处理", "x": 0.7}, {"id": "De1SxjpAot9", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言 【video】 ，我发你完整Claude 视频特效prompt 🔥\n\n我最喜欢用的是第 18 😂， 你呢？\n\nFollow 我学会更多AI内容策略\n#claude #claudeai #videoediting #motiongraphics #contentcreator", "transcript": "数据推进打扣清单拉远接视冲刺转场玻璃大致手挥斗动绿幕幻景杂志封面数据远黄丝纸转场手机框标题墙变焦破框黄绕卡片UI世界回顾照片墙文字在表后面组织动态字幕想要19个Cloud视频特效Prob留言Videos我发完整的教程给你", "brk": "Hook类型: 独家福利悬念\n结构: 爽感视觉特效展示 → 晒出最爱序号 → 引导评论区留暗号拿教程\n为什么火: 用高燃炫酷的AI视觉特效瞬间抓眼球，配合免费拿全套Prompt的利诱机制，极大地拉动了评论区互动率。\n改编角度: 拍摄一段快节奏的“第一年拿死工资 vs 第二年翻倍高收入”的视觉反差或个人成长混剪，文案引导留言拿招募/转行全套干货。", "my": "Legacy matters: 财富传承的控制权\n\n很多高净值客户以为，做信托传承一定要花很多钱，或者要把现有的资产全部卖掉重新配置。\n\n其实根本不是这样。\n\n我们專门帮 business owner 做保单 restructuring。\n\n✅ 第一个方法：Reduce premium at the same time maintain the coverage。\n不用增加预算，把原有的保障维持住，同时把保费减下来。\n比如做 medical coverage 3M per year，保费只要 500/ month。\n\n✅ 第二个方法：Shorten payment term。\n把缴费期缩短，集中在 10 年内搞定。\n像 1M coverage 的保费是 4166.7/ month，for 10 years only。\n\n✅ 第三个方法：Improve the coverage with similar premium。\n用现有的 cash value 直接抵扣一半。\n比如 existing cash value 233K 可以 settle the half of the premium already。\n这样下来，女儿的 monthly premium 是 RM250，母亲的 monthly premium 是 RM333.33。\n\n以前很多 business owner 不知道怎么规划，钱放在那边没有发挥最大效益。\n调整之后，不仅保障全面提升，还能把资金控制权牢牢握在自己手里。\n\nHey xxx, \n想了解怎么通过 restructuring 守护财富，私信我，我们来聊聊具体的保单现状。", "tags": "claude, claudeai, videoediting, motiongraphics, contentcreator", "bait": true, "type": "Video", "likes": 112, "comments": 118, "er": 0.28, "followers": 80987, "date": "2026-10-23", "url": "https://www.instagram.com/p/De1SxjpAot9/", "video": true, "ratio": 0, "score": 0.58, "status": "未处理", "x": 0.7}, {"id": "De3HmCJNPb3", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "一定要远离长期贬低消耗你的人！\n\n#个人成长 #女性成长 #认知觉醒 #人间清醒 #负能量 #内耗", "transcript": "如果你每一次跟一個人見面完你都開始去懷孕你自己我跟你講 這種人你連見都不要再一見了就算是很多年的朋友說話很多年的親戚也可以我跟一個人出去就有兩個原因第一個原因就是我開心我跟你在一起我會有情緒上面的價值第二個東西就是我要做事情要談生意如果這兩個人都沒有站起床一個人說 既然你出去是為了什麼你跟他講我要減肥他就跟你講減什麼肥你不能收的你跟他講我想要找一個健身房去做均找一個老師但他就跟你講你三分鐘的獨當費錢你講什麼都是錯的跟他出去你又沒有辦法快樂得到事業上面的麻煩全部都沒有重要的感覺所以我跟你講我的人生是很少朋友的甚至可以講沒有朋友因為很多人他都是不想你過得好的甚至有些父母都看不順眼他的孩子過得比他還要好人就是會有這種進度的心我不是講你有這個東西是過的但是你能不能控制你自己很多人他沒有辦法控制他自己度自己的心他就會用言語行為來傷害你你要有個成熟的思維你才能夠控制好你自己像小孩子這樣沒有辦法得到這個玩具他就要哭了你不會嗎因為你會控制你自己嗎這個是你行為上面的控制你你剛才在思想上面很多人是不會的就算他上次是50所以他歲數沒有關係是他成熟的問題所以他就會想要懂你懂要你過你就不爽就不要玩玩那該要花更多的時間盡力去更讓你愉快讓你有所成就的人在一起就夠了如果你跟你自己相處就能夠很愉快你完全可以我在你自己的世界裡面", "brk": "Hook类型: 痛点直击（远离消耗你的人）\n结构: 现象痛点（见面就内耗） → 深度剖析（人性嫉妒与不成熟） → 行动建议（把时间留给让你成长的人）\n为什么火: 直击现代人对无效社交和精神内耗的强烈共鸣，提供极度舒适的清醒价值观。\n改编角度: 结合招募方向，讲述打工时被身边人或职场环境不断贬低、否定，直到转行保险后才遇到互相成就的团队。", "my": "薪水和努力不成正比\n很多人在实验室做了5年，薪水还是在3到4K\n你是不是也发现\n每天辛苦工作，但是保单和资产规划根本没有改变\n很多人以为\n改变现状必须要辞职去创业，或者花几万块去学做生意\n其实不是\n真正的原因是\n你没有用对方法来 restructuring 你现有的资源和保单\n如果你想看懂你的保单和资产配置\n可以记住以下3个方法\n第一，看你现有的 cash value\n用现有的 cash value 233K 可以 settle 一半的 premium 已经够了\n这样可以让你的保单负担减轻，同时维持住原本的 coverage\n第二，看你的缴费年期\n你可以选择 10 years only 的方案\n把长期的财务压力缩短，不用绑着几十年\n第三，看你的家庭保障\n女儿的 monthly premium 是 RM250\n母亲的 monthly premium 是 RM333.33\n把家人一起规划， annual limit 是 3M， lifetime limit 是没有限制的\n以前做保险规划\n很多 business owner 以为一定要花很多钱买新的 coverage，或者把旧的全部取消掉\n用对 restructuring 的方法以后\n你可以 reduce premium 的同时维持住 coverage，或者用同样的 premium 改善 coverage\n如果你想了解你的保单能不能这样调整\n私信聊聊", "tags": "个人成长, 女性成长, 认知觉醒, 人间清醒, 负能量, 内耗", "bait": false, "type": "Video", "likes": 411, "comments": 4, "er": 0.51, "followers": 80987, "date": "2026-10-24", "url": "https://www.instagram.com/p/De3HmCJNPb3/", "video": true, "ratio": 0, "score": 0.52, "status": "未处理", "x": 0.6}, {"id": "Debi0PzETRa", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【Design】，我发你操作流程！😉\n\n#ai #codex #higgsfield #aiads #aicontent #aidesign #chalette", "transcript": "很多人用AI到今天才只會生產一盞土阿拉馬我跟妳講妳太浪費了現在Cordes配一個工具可以直接成為妳的品牌設計團隊妳要做的這種UGC 彈匹 推延模型廣告素材甚至一整套品牌內容都可以用它去操作這個工具就叫做Kits ViewKits View最近新推出來的新的市場主流而Cordes剛好最會去動畫去操作這些東西兩個配菜一起無論妳給它什麼素材它都能夠生素妳想要的東西操作很簡單冒險兩個步驟首先第一個步驟就進去你的Cordes然後妳就可以掛印掛印有夠的其實妳就可以選Kits View按了Kits View過妳就Install Connect然後就Connect了第二個步驟其實就是做素材直接講妳要什麼湯就可以做給妳比如這個全部妳都可以做出來過去妳還要請一整個團隊把妳去做還要等他們幾天現在妳Kits View加Cordes妳要改幾次都可以妳想要完整的流程像妳寫個D站我叫助理發給妳", "brk": "Hook类型: 痛点直击+效率翻倍\n结构: 痛点揭露（只用AI做简单东西太浪费） → 解决方案展示（组合工具降本增效） → 行动呼叫（留言领取流程）\n为什么火: 直击职场人及中小企业主想要降本增效、用AI替代昂贵团队的强烈痛点。\n改编角度: 针对想转行或月入3-6K的年轻人，用“打工几年薪水不涨，不如学会用对工具与思维实现效率翻倍”切入招募。", "my": "很多人做保障规划到今天，还在每个月花几千块买不适合的保单。\n你可能以为，要做好资产传承和风险管理，非得花个几十万或者找好几个专业顾问不可。\n其实不是，真正的原因是，你没有用对方法去做保单 restructuring。\n做好保单重组，只需要关注三个关键动作。\n第一个动作，先看清楚你现有的保单和资产状况。\n比如你手上有现有的 cash value 233K，其实就可以拿来直接抵掉一半的保费。\n这样做的用处是，不用增加额外的现金流压力，就能把保障额度做到位。\n第二个动作，要学会利用保单 restructuring 去调整。\n我们可以帮你做到 reduce premium at the same time maintain the coverage。\n或者是 shorten payment term，让你的缴费期变短，比如 for 10 years only。\n也可以 improve the coverage with similar premium，用同样的预算拿到更好的保障。\n这样调整之后，你的资产规划会更清楚，每个月的负担也会轻松很多。\n第三个动作，把家人需要的保障一起放进来做整体规划。\n比如为了女儿和母亲的医疗保障，我们可以直接看具体的配置方案。\n就像 daughter 的 monthly premium 是 RM250，mother 的 monthly premium 是 RM333.33。\n保额方面，可以拿到 annual limit 3M，lifetime limit no limit，room & board 200/ day 的保障。\n通过这种方式，一次性把一家人的风险全部覆盖好。\n以前很多高净值客户，不知道怎么处理手上的旧保单，白白浪费了很多钱，也不知道保障到底够不够。\n现在用对保单 restructuring 的方法，不仅能降低保费还能维持保障，让财富传承更有控制力。\n如果你想了解自己的保单可以怎么做 restructuring，私信我，我们来做一次具体的保障诊断。\nYour legacy matters: Greater control with Legacy Distribution Rider (LDR)", "tags": "ai, codex, higgsfield, aiads, aicontent, aidesign, chalette", "bait": true, "type": "Video", "likes": 91, "comments": 80, "er": 0.21, "followers": 80987, "date": "2026-10-13", "url": "https://www.instagram.com/p/Debi0PzETRa/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 0.5}, {"id": "De4ZrW8AT7l", "tracker": "MACIE DASHBOARD 竞对", "competitor": "normanpang668", "caption": "《真正的传奇，不是从未跌倒，而是跌倒后依然选择站起来。》\n\n今晚，听了拿督斯里李宗伟（Datuk Wira Lee Chong Wei）的演讲，我的内心久久无法平静。\n\n说真的，今晚带给我的，不只是一场演讲，而是一次深深的感动、震撼与启发。\n\n对我而言，李宗伟不只是一位世界级羽毛球运动员，更是一位值得我们尊敬的一代宗师、马来西亚的传奇人物！\n\n19年的职业生涯，三届奥运会银牌、长达300多个星期的世界排名第一、69座国际赛事冠军。\n\n这些辉煌的成绩，背后究竟付出了多少汗水、泪水、牺牲与坚持？\n\n我们看到的，是他站在世界舞台上的光芒。\n\n但今晚，我听到的，是光芒背后那些不为人知的故事。\n\n他的成长、他的挑战、他的失败、他的低谷，还有他一次又一次面对挫折，却始终不愿轻易放弃的精神。\n\n最让我感触的，是他经历过一场癌症的考验。\n\n一个曾经在世界羽坛叱咤风云、不断挑战极限的人，最终也必须面对生命中最艰难的挑战。\n\n那一刻，我深深体会到：\n\n人生最大的胜利，有时候不是战胜对手，而是战胜命运带给自己的考验。\n\n很多人记得他三次与奥运金牌擦肩而过。\n\n但在我心中，他早已是一位真正的冠军！\n\n因为冠军，不只是用金牌来衡量。\n\n真正的冠军，是即使没有得到最想要的结果，依然能够赢得全世界的尊重。\n\n今晚，他的故事也让我重新思考自己的人生。\n\n无论我们身处什么行业，无论今天拥有多少成就，都不应该忘记当初为什么出发。\n\n成功从来不是偶然。\n\n而是无数次跌倒后的坚持，无数个孤独日子里的自律，以及面对困难时，依然不愿认输的信念。\n\n我自己也经历过人生与事业的高低起伏，所以今晚听着他的故事，特别有共鸣。\n\n一个人真正的伟大，不是他站得有多高，而是经历过多少风雨之后，依然保有那份初心与坚强。\n\n李宗伟为马来西亚带来的，不只是荣誉。\n\n他带给我们的，是一种精神。\n\n一种永不言弃的精神。\n\n一种不断超越自己的精神。\n\n一种即使面对人生最艰难的时刻，依然勇敢面对的精神。\n\n今晚，我真的获益良多。\n\n有些人，用成绩证明自己的实力。\n\n有些人，用一生诠释什么叫伟大。\n\n而李宗伟，两者都做到了。\n\n感谢拿督斯里李宗伟，今晚如此真诚地分享你的人生故事。\n\n你不只是马来西亚的骄傲，更是值得下一代学习的榜样。\n\n金牌可以有很多得主，但传奇，永远无法被复制。\n\n向你致敬，真正的马来西亚英雄！🇲🇾\n\nRespect. ", "transcript": "", "brk": "Hook类型: 身份共鸣与心灵鸡汤\n结构: 听传奇人物演讲的感悟 → 联想到自己的人生低谷与奋斗 → 呼吁坚持初心与永不言弃\n为什么火: 借用大马国宝李宗伟的极高知名度与逆境精神，引发大众情感共鸣\n改编角度: 结合你从实验室转行保险、首年只赚4K的经历，讲述平凡人如何在低谷中靠自律逆袭，吸引想改变现状的年轻人。", "my": "薪水和努力不成正比，很多人以为转行就要从零开始。\n\n其实不是。\n\n真正的原因是，你没有找到一个越做越轻松的行业。\n\n这里有三个方法，帮你规划你的财务与事业。\n\n第一，评估现有的保单和资产。\n\n看你手上的保障够不够。\n\n保费是不是付得太辛苦。\n\n第二，做保单 restructuring。\n\n减少保费的同时保持保障。\n\n缩短缴费年期。\n\n或者用同样的保费改善保障。\n\n第三，如果你想改变现状。\n\n加入我，有 1 对 1 的培训。\n\n一年内可以赚回之前打工的收入。\n\n第二年就开始翻倍。\n\n这是一个越做越轻松的行业。\n\n前提是首 1-2 年要努力。\n\n我自己以前在 lab 做了 5 年，薪水还是在 3-4K。\n\n转保险后，第一年收入跟之前打工的收入持平，每个月大概 4K。\n\n第二年做一样的东西，收入达到 10K。\n\n以前在实验室看不到未来。\n\n现在有了更好的发展。\n\n如果你也想了解这个行业。\n\n私信我，我们可以聊聊。", "tags": "LeeChongWei, 李宗伟, 马来西亚传奇, 永不放弃, 冠军精神, 人生启发, 致敬传奇, NormanPang", "bait": false, "type": "Image", "likes": 1292, "comments": 6, "er": 0.38, "followers": 338321, "date": "2026-10-24", "url": "https://www.instagram.com/p/De4ZrW8AT7l/", "video": false, "ratio": 0, "score": 0.39, "status": "未处理", "x": 1.0}, {"id": "DfPCtaaBs_2", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【图生视频】，我教你怎么做！😉\n\n#chatgpt #higgsfield #aivideo #aicontent #chalette", "transcript": "這個可以把這個變成這個留言、圖身、視頻我教你講個", "brk": "", "my": "保费 RM500\n\n很多人以为，买保障就是要花很多钱。\n或者要把手上的全部保单退掉重新买。\n其实不是。\n很多时候，你的问题是保单结构不对，导致一直在花冤枉钱。\n\n我们是专长在做 restructuring 的。\n可以帮 business owner 做到这 3 个方向：\n\n✅ 第一个，Reduce premium at the same time maintain the coverage。\n保费降下来，但是保障全部维持。\n比如本来一个月要付很高，我们可以帮你想办法调整。\n\n✅ 第二个，Shorten payment term。\n把缴费期缩短，比如 for 10 years only。\n不需要付一辈子，轻松很多。\n\n✅ 第三个，Improve the coverage with similar premium。\n用同样的保费，把保障做到更好。\n比如 Medical coverage 是 3M per year，或者加上 life 和 CI protection。\n\n以前很多人买保险，都是经纪给什么就买什么，也不知道自己到底买了什么。\n每个月白白缴了很多钱，真正需要的时候才发现不够。\n现在看懂自己的保单，用现有的 cash value 甚至可以直接 settle 一半的保费。\n\n如果你想看自己的保单需不需要 restructuring，\n可以私信我，我们来约个时间聊聊。", "tags": "chatgpt, higgsfield, aivideo, aicontent, chalette", "bait": true, "type": "Video", "likes": 105, "comments": 52, "er": 0.19, "followers": 80987, "date": "2026-11-02", "url": "https://www.instagram.com/p/DfPCtaaBs_2/", "video": true, "ratio": 0, "score": 0.32, "status": "未处理", "x": 0.4}, {"id": "Df13H6fTaut", "tracker": "MACIE DASHBOARD 竞对", "competitor": "normanpang668", "caption": "Wayne大爆料‼️\n所以每个月真的有$XXX💰吗？🤭\n#彭建伟 #podcast", "transcript": "外面說 外面說Norman帶了一個團隊他們是做保險的每個收回來的commission是有超過100萬我和你做兄弟做了這麼久都不敢問你這個問題在我入了這個演藝圈的這段日子有兩個人我是真心佩服他們的有兩個人一個就是我的老闆 林大衆大哥為什麼我這麼佩服他呢因為他有跟我們說過一件事他在電台做了20多年他還沒移動過電台的工資而他對我們這些同時又很大方另外一個人我很佩服的就是Norman為什麼我這麼佩服他呢因為這個是外面聽回來的外面說 外面傳Norman帶了一個團隊他們是做保險的每個收回來的commission是有超過100萬我和你做兄弟做了這麼久都不敢問你這個問題是不是真的呢啊不可恥OK 我Expansers我正在說 族本傳隊這麼大可以撐很多服務的這麼多人我Expansers每個月都要超過5萬千人如果沒有Income你做了很多人要做你看我做事之前我做出什麼都好 其實都是Expansers一定有的我還給自己最近的都是一門生意而已對我們來說都是一門企業我會這樣想我就預計你是一個月有超過過百萬的Income喂 大哥一個月定定過百萬你分一個一二百千給我我都可以定定不用做了為什麼你還要做呢你是不是有什麼想不通呢哈哈哈哈我第一 我沒想到有金人成就也好你賺了錢也好但是你沒有我傳隊的話我哪裡有金人是 我是帶你屈居隊的話我令他們成功但是沒有他們也沒有我我回來這麼想我救他們這麼多真的這種事是觸動了我的我六年前我看你曾經跟我聊天也說我說我想退休說到現在也在做是想的但是去不了下來是因為只要他需要我他們我都做因為我看到你這麼多年的這個變化有你以前Norman Punk自己入困的時候然後到Norman Punk Group然後Norman Punk Group之後就有CEO然後你就退了位然後從你有CEO之後然後到我去出席你每一年的大會你上台說的東西你多謝的人已經五次以前那個Norman Punk個人主義的那種你感覺到的嗎我感覺到的我也是一個我都聽說你多點感覺到的不然我做你我會問你感覺到即是說你做的事是對的我感覺到的事都是你想我看到的事我覺得這件事起碼讓人看到你的變化是不同的你是慢慢想退下來然後你其實摺下來你的計劃你的想法也是想給個偏向這樣的一個方向我這時候因為我做到這樣可能我是領導人可能我會做得好人家覺得我成功其實在從中裡面你做很大的使命你們都標那些領導人進來你們都標更多成為NPG的接班人不一定是我的家人會是我的得力好得力好跟著我共建在我團隊的那你是否希望他好所以你可能會坐下來跟他談談你未來怎麼想可能坐下來你需要什麼我可以幫到你沒有即是你會這樣想所以你哪有空還有我覺得Norman講的這件事現在我有一點點起雞皮為什麼不知道你可以看到嗎沒什麼跌倒為什麼我起雞皮當你說這句話的時候因為我知道Norman不是演出的這件事他除了在他的公司你會對你的同事做這件事我發覺你對身邊的那些演藝圈的朋友你都是你感覺到嗎我感覺到可能我自己不說因為我自己本身都是一個這樣的人你都有跟我說過這樣的事所以為什麼你現在跟我說一樣東西的時候我會覺得哇起雞皮很不合理的感覺因為你不只是關心你公司業績的同事你知道嗎你連外面的朋友你都是這樣的為什麼呢因為我有試過有一次你有問過我一樣事你問我你找到食物我記得你有我不知道你記不記得但是你有問過我那些人其實當時我是很接觸的我會覺得我們平時好像就是出來出口水了出口水喝酒出口水喝酒那邊移下一個但是你會問我這些問題所以我會覺得哇我問這個人他真的是用心去交朋友以及你是一個會關心你身邊的朋友性格可能性格已經是這樣其實就因為這樣可能你忘了停下來別人說另一個導體這麼說壞一點可能你會說你這麼白你管人家的行事什麼什麼的我不知道我很想我心裡的人不知道為什麼好像我認識他們的老闆這樣可以我是如好很厲害我很正常我真的很正常好像你做到這個就聽到你你日常覺得我會正常我覺得我心裡的人厲害你這樣用我會想到很單純我不會想到很遠我不會想到我不會記住你我不會計", "brk": "Hook类型: 悬念/大咖爆料\n结构: 友人抛出外面的夸张传言（月入百万） → 探讨团队与企业经营的格局 → 走心感慨领导者的使命与关怀\n为什么火: 利用名人/友人的视角“揭秘”团队领袖的真实收入与格局，用第三方视角赞叹格局和带人温度，极具信服力。\n改编角度: 拍一期视频谈“为什么我从实验室转行做保险”，用自己从拿3-4K到第二年翻倍10K的真实经历，吸引3-6K、想突破现状的年轻人加入团队。", "my": "外面都在传 Norman 团队的佣金一个月超过 1M 是不是真的？\n很多做生意的人以为，做风险规划一定要重新买新保单，或者花很多钱去换掉全部旧的东西。\n其实不是这样的，很多时候不需要花多一笔钱，只需要做保单 restructuring。\n我们专门帮 business owner 做保单 restructuring。\n第一，reduce premium，同时维持原本的 coverage。\n第二，shorten payment term，不用供那么久。\n第三，improve coverage，用同样的保费拿到更好的保障。\n来看一个真实的客户。\n52 岁女性，上市公司高层，年收入大概 1 百万。\n第一句问的是我可以怎么帮她规划她的保障。\n最后成交人寿和严重疾病保额 1 百万，保费 RM50K 一年。\n以前客户觉得保单买了很多很乱，又不知道每年在保什么，想动又怕多花冤枉钱。\n现在看懂自己的资产状况后，用现有的 cash value 规划，保费变短了，保障更清楚。\nHey xxx，有空的话，我们来做一次简单的保单诊断，看看你现在的 coverage 到底够不够。", "tags": "彭建伟, podcast", "bait": false, "type": "Video", "likes": 997, "comments": 11, "er": 0.3, "followers": 338321, "date": "2026-11-17", "url": "https://www.instagram.com/p/Df13H6fTaut/", "video": true, "ratio": 0, "score": 0.3, "status": "未处理", "x": 0.8}, {"id": "DgfFFiqvUyP", "tracker": "MACIE DASHBOARD 竞对", "competitor": "chaletteku", "caption": "留言【GPT指令】，我把另外50个提示词发给你！😉\n\n#chatgpt #ai #prompt #trend #gpt #photodesign #chalette", "transcript": "", "brk": "Hook类型: 悬念与利诱\n结构: 抛出钩子(留暗号送资料) → 展示价值 → 引导评论互动\n为什么火: 用免费且高价值的AI工具包作诱饵，极低门槛激发观众评论，快速拉高算法权重。\n改编角度: 针对想转行的3-6K打工族，以“留暗号发【转行秘籍/1对1培训计划】”送保单重组与新人成长指南。", "my": "年收入超过 300K 的人，常常把保障规划想得太复杂。\n\n很多人以为，要做资产传承和遗嘱信托，必须花大把时间去银行排队，或者把手头的东西全部卖掉重新来过。\n\n其实不是，只要懂得重新整合，根本不用这么麻烦。\n\n我们专长是保单 restructuring，有三个具体的方法能帮到你。\n\n第一，Reduce premium at the same time maintain the coverage。\n你不需要增加新的预算，我们直接帮你把现有的保单做调整，在维持原本保障的同时，把每月的保费降下来。\n做完这个调整，现金流马上就松动了。\n\n第二，Shorten payment term。\n很多人的保单要缴一辈子，其实你可以选择把缴费期缩短，比如 for 10 years only。\n在黄金收入的这十年把钱付清，后面几十年的风险就全部Cober好了，不用每个月还在担心保费。\n\n第三，Improve the coverage with similar premium。\n用同样的保费预算，我们可以帮你把保障升级。\n比如 medical coverage 做到 3M per year，或者加上 Legacy Distribution Rider，让资产传承更有掌控力。\n\n以前我的客户看保单时，常常不知道自己到底买对没有，每个月保费扣得心惊肉跳，却不知道里面涵盖什么。\n懂了 restructuring 以后，不用增加额外负担，保障直接变完整，缴费年期也变短了。\n\n如果你想看看手上的保单能不能这样调整，直接私信我，把你的现况发给我，我们来聊聊。", "tags": "chatgpt, ai, prompt, trend, gpt, photodesign, chalette", "bait": true, "type": "Video", "likes": 107, "comments": 24, "er": 0.16, "followers": 80987, "date": "2026-12-03", "url": "https://www.instagram.com/p/DgfFFiqvUyP/", "video": true, "ratio": 0, "score": 0.22, "status": "未处理", "x": 0.2}, {"id": "DejhR8fTZcO", "tracker": "MACIE DASHBOARD 竞对", "competitor": "normanpang668", "caption": "相信自己 你行的！\n#normanpang #彭建伟 #正能量 #相信自己", "transcript": "其實很多人不是沒有能力是太容易為自己事情做不好的一次就覺得自己不行看到別人做得比自己更好的時候開始覺得自己是不是不夠厲害但你要知道你看到別人現在的成績但你會看到他前面走過多少辛苦的路所以沒有因為一次失敗覺得自己不行了現在做不到,是很正常的慢慢一點也不要緊繼續做,繼續學很多時候不是你,不夠好是你還未走得屬於你自己要的結果", "brk": "Hook类型: 身份共鸣\n结构: 指出普遍心态 → 剖析底层原因 → 给出行动建议\n为什么火: 击中当代年轻人努力却看不到结果的焦虑痛点，正能量鸡汤引发情感共鸣\n改编角度: 结合你从实验室转行保险首年仅4K的真实经历，分享“允许自己慢，但别停下”的职场成长感悟", "my": "薪水和努力不成正比，很多人不是不够努力，是走错了方向。\n\n很多人觉得自己在实验室做五年，薪水还是在三到四千，是不是自己不够厉害。\n\n但其实不是你不够好，是你还在用时间换取没有未来的薪水。\n\n这是一个越做越轻松的行业，前提是首一到两年要努力。\n\n第一点，选择大于努力。\n加入我，有1对1的培训。\n这是一个越做越轻松的行业，前提是首一到两年要努力。\n做对了行业，薪水才不会被卡死。\n\n第二点，看懂真实的数据。\n我的经历是，在实验室做了5年，薪水还是3到4K。\n转行做保险后，第一年收入跟之前打工的收入持平，每个月大概4K。\n第二年做一样的东西，收入达到10K。\n这就是真实的情况，因人而异，但努力看得见。\n\n第三点，专业规划。\n我们 specialize in restructuring which benefits to business owner。\nreduce premium at the same time maintain the coverage。\nshorten payment term。\nimprove the coverage with similar premium。\n帮客户做好保障和传承。\n\n以前在实验室打工，每天看着固定的薪水，不知道出路在哪里。\n现在看懂了财务规划的价值，第二年就能达到每月10K的收入。\n\n想了解这个行业或者想聊聊的，可以私信我。", "tags": "normanpang, 彭建伟, 正能量, 相信自己", "bait": false, "type": "Video", "likes": 567, "comments": 7, "er": 0.17, "followers": 338321, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejhR8fTZcO/", "video": true, "ratio": 0, "score": 0.17, "status": "未处理", "x": 0.4}, {"id": "DeuMMatERMw", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "10 birthdays together. 🥹💞\nAnd 10 reasons why I love you.\n(Though honestly, there are a million more.)\n\nI complain.\nYou complain about my complaining.\nWe drive each other crazy sometimes.\n\nBut somehow, through all the little things,\nwe still choose each other. Every single time.\n\n大概這就是愛吧。\n看過彼此最好的樣子，\n也見過彼此最不完美的一面，\n卻還是覺得，這個人值得我愛一輩子。\n\n10 birthdays later,\nI am pretty sure we’re stuck with each other. For life. \n\nHappy birthday @shengyikoh 🫶🏼\n\nThank you for existing.\nAnd for making my world so much better just by being in it.\n\nILY.\n\n#shengyixtzia", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 情感回忆/陪伴节点 → 真实相处/吐槽 → 浪漫告白/长期承诺\n为什么火: 用10年相伴的真实日常和细腻文字，击中最柔软的情感共鸣。\n改编角度: 结合30-40岁高净值夫妻的现实保障，用“陪你走过10年，更要用信托和遗嘱守护你一辈子”切入。", "my": "保单每年只要四千多，很多高净值客户以为，资产多了保障就一定足够全面。\n\n大部分人觉得，买人寿保险和严重疾病保障，必须要花大笔钱重新配置。\n\n其实不是，很多时候你只是需要做一次保单 restructuring。\n\n✅ 500K coverage\n保费是 2333.3/ month，期限是 for 10 years only。\n\n✅ 1M coverage\n保费是 4166.7/ month，期限是 for 10 years only。\n\n而且 with your existing cash value 233K can settle the half of the premium already。\n\n以前很多 business owner 买保险，觉得保费高又占现金流，卡在不知道怎么兼顾生意资金和个人保障。\n\n用对方法重组之后，reduce premium at the same time maintain the coverage，还能 shorten payment term。\n\n如果你想看看手上的保单怎么调整，私信我，我们来做一次专业的 portfolio restructuring。", "tags": "shengyixtzia", "bait": false, "type": "Carousel", "likes": -1, "comments": 33, "er": 0.02, "followers": 206143, "date": "2026-10-20", "url": "https://www.instagram.com/p/DeuMMatERMw/", "video": false, "ratio": 0, "score": 0.05, "status": "未处理", "x": 1.0}, {"id": "DfbUG6YkQkS", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "十月，聚會排得滿滿，愛也收得滿滿。♥️🎂", "transcript": "", "brk": "", "my": "", "tags": "", "bait": false, "type": "Carousel", "likes": -1, "comments": 36, "er": 0.02, "followers": 206143, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfbUG6YkQkS/", "video": false, "ratio": 0, "score": 0.05, "status": "未处理", "x": 1.0}, {"id": "DfGt2h2kpKO", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "Building an agency is hard.\nBuilding one that lasts 10 years? \nNow THAT deserves a celebration.\n\nAnd knowing you, you’re nowhere near done. \n@adelechow 😎😎😎\n\n@sevenvault Season 2, \nand I’m still watching from the front row! 🤘🏾", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 痛点抛出(创业难) → 时间沉淀(10年) → 致敬同行(见证成长)\n为什么火: 击中创业者的坚持与不易，通过同行间的相互致敬引发圈层共鸣与信任。\n改编角度: 结合你从实验室转行保险、2年收入翻倍的个人成长经历，讲述坚持与破局的心路历程以吸引想转行的年轻人。", "my": "Building a business that lasts 10 years is hard.\nBuilding one that actually makes sense for high net worth clients?\nNow THAT deserves a serious look.\n\n很多企业主以为，保单买越多越好。\n觉得只要每年花一大笔钱，保障就一定够。\n其实问题根本不是保费不够多。\n\n我们来看看保单 restructuring 的做法。\n有三个可以调整的方向。\n\n第一，Reduce premium at the same time maintain the coverage。\n保费可以降低，但保障完全不需要减少。\n这是因为我们可以把现有的保单重新梳理。\n把不必要的成本拿掉。\n每个月省下来的钱，可以放进 banking line 里面。\n做完以后，现金流马上变轻松。\n\n第二，Shorten payment term。\n不需要交一辈子的保费。\n很多方案可以做到 for 10 years only。\n交完十年就不用再理了。\n保单结构变短，后面的压力少很多。\n不用担心老了还要继续负担。\n\n第三，Improve the coverage with similar premium。\n用同样的预算，把保障内容直接拉高。\n比如 annual limit 直接拉到 3M。\n或者加上 Legacy Distribution Rider，让财富传承更有控制权。\n这些都是针对 business owner 的实际需要设计的。\n\n以前很多企业主买保单，都是盲目跟着 agent 的推荐走。\n每个月白白浪费很多钱，保单还一大堆漏洞。\n用对方法以后，不仅保费降低了，连 payment term 都缩短了。\n保障范围反而更完整。\n\n如果你也是 business owner，手上有好几份不同的保单。\n不知道目前的 restructuring 可以帮到你多少。\n直接私信我，我们花十分钟看一下你现有的保单。", "tags": "", "bait": false, "type": "Carousel", "likes": -1, "comments": 28, "er": 0.01, "followers": 206143, "date": "2026-10-30", "url": "https://www.instagram.com/p/DfGt2h2kpKO/", "video": false, "ratio": 0, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DewGyryEY-M", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "This year, we celebrated him at home. \nNothing extravagant, just everything that matters. \n\n🥹🙏🏽♥️\n\n愛要說出口，感恩也是。\n因為沒有什麼愛，是理所當然的。💞\n\n嗯，把你的禮物好好收起來了。\n\nA birthday meal made with so much love, delivered right to our doorstep. 🥹\n\nMade by our favourite Chef @yogieup. \n\nA meal that filled more than just our tummies. \nIt filled our hearts. 😭♥️\n\n// Count how many times we said “OMG” in this video. \nThat’s how much we loved every bite.\n\n// Also pairing the meal with delicious wine @thezoegan gifted me on my birthday, perfectooooo 👌🏼\n\nWe miss Flour Restaurant dearly. \n\nAnd somehow, \nevery bite brought back a little piece \nof what we loved. \n\nAn emotional meal, indeed.🫶🏼\n\nHe’s so happy. 🥹 \n有時候，幸福真的就這麼簡單。\n\nA special birthday cake for the person I call HOME. \n\nBecause wherever you are, \nthat’s where my heart belongs. ♥️\n\n// card designed by the talented @mariannetpy 🕯️", "transcript": "", "brk": "Hook类型: 情感共鸣\n结构: 情感切入(纪念重要的人) → 核心场景(在家庆祝/手作美食) → 升华反思(爱与感恩要及时表达)\n为什么火: 用细腻真实的情感切口触动了都市人对“陪伴与家”的深层渴望。\n改编角度: 借“无常与感恩”的话题，切入保险规划：守护身边的家和所爱之人，让爱不因风险而缺席。", "my": "很多高净值客户以为，守护家族财富和传承，一定要花大笔费用去成立复杂的信托。\n\n其实并不是这样。\n\n很多人卡在以为要动用全部身家，才能开始做遗嘱和传承规划。\n\n其实只要用对方法，用现有的保单和资产，就能重新做 restructuring。\n\n今天分享三个专业财务规划的方法。\n\n第一，先看现有的 cash value。\n\n保单里面的现资金，其实可以直接拿来用。\n\n不用额外准备一大笔现金。\n\n只要用现有的 cash value 233K，就可以 settle 半数的保单 premium 已经。\n\n第二，做保单的 restructuring。\n\n我们专门帮 business owner 做保单重组。\n\n可以在维持 coverage 的同时，直接 reduce premium。\n\n或者在 similar premium 的情况下，improve 你的 coverage。\n\n不用全部砍掉重练，只要把现有的保单重新调整。\n\n第三，处理 legacy distribution。\n\n通过 Legacy Distribution Rider，也就是 LDR。\n\n你可以对家族财富有更大的 control。\n\n确保资产按照你的想法分配给下一代。\n\n以前很多人觉得，做传承规划一定要花很多钱，而且过程很麻烦。\n\n甚至不知道自己的资产该怎么分配才安全。\n\n懂得用专业的方法重组之后，不仅保费可以降低，保障还可以维持。\n\n如果你也是 business owner，想要帮自己的财富做更好的 restructuring 规划。\n\n可以直接私信我，我们来聊聊怎么看你手上的保单。", "tags": "", "bait": false, "type": "Carousel", "likes": -1, "comments": 25, "er": 0.01, "followers": 206143, "date": "2026-10-21", "url": "https://www.instagram.com/p/DewGyryEY-M/", "video": false, "ratio": 0, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DgAOfysn3Og", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "我是那種出門，恨不得把整個家都帶上的女生。😂\n\nCamera、DJI、腳架、保健品、補妝用品，\n甚至連 food weighing scale 都有。\n\n不是每樣東西每天都會用到，\n但只要它們在包包裡，我就莫名很有安全感。\n\n所以我對大包包的要求很簡單：\n裝得下我的所有 WHAT IFs，也要好看。\n\n最近的日常就是這顆 @songmont_official 👜\n\n大容量、有型、輕巧，從旅行到日常都很搭。\n\n最愛的竟然是前面那個小口袋。\n終於不用為了一支 lip balm，把整個包翻過來。😂\n\nBig bag girls, please tell me I’m not alone.\nWhat’s the most ridiculous thing you carry in your bag?", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 晒包习惯 → 痛点共鸣 → 产品植入\n为什么火: 精准击中“大包女孩”的真实生活场景与安全感心理\n改编角度: 吐槽高净值客户或打工人出门恨不得带全所有“保障”和备用方案，引出专业保单/信托也能给人满满安全感", "my": "保单里面，藏着你不知道的漏洞。\n\n很多人以为，只要每年准时交保费，手上的保障就绝对够用。\n\n其实不是，很多高净值客户的保单里面，重叠的保费交了多年，保障却没有真正到位。\n\n我们专长做保单 restructuring，帮 business owner 重新整理。\n\n第一个方法，Reduce premium at the same time maintain the coverage。\n把原本分散的保单重新看一遍，在维持原本保障的情况下，把每个月多付的保费减低。\n\n第二个方法，Shorten payment term。\n不用把缴费期拉得那么长，规划成 for 10 years only，让资产更集中。\n\n第三个方法，Improve the coverage with similar premium。\n用同样的保费预算，把年度限额提升到 Medical coverage is 3M per year，让保障更全面。\n\n以前有些客户每个月盲目交着高额保费，却不知道保障到底涵盖什么。\n\n调整之后，不但保费减轻了，连缴费期限也缩短了。\n\n如果你手上的保单也开始让你觉得负担太重，不知道现状合不合理。\n\n私信我，我们可以直接看一下你目前的保单现况。", "tags": "", "bait": false, "type": "Carousel", "likes": -1, "comments": 25, "er": 0.01, "followers": 206143, "date": "2026-11-21", "url": "https://www.instagram.com/p/DgAOfysn3Og/", "video": false, "ratio": 0, "score": 0.04, "status": "未处理", "x": 0.8}, {"id": "DejeCGLHyHo", "tracker": "MACIE DASHBOARD 竞对", "competitor": "tziaaa", "caption": "🤎\n\n「你就那麼信任她喔？」\n「嗯。」\n\n因為我知道，我把她放在心上，\n她也一樣把我放在心上。\n\n感恩有你，生日快樂。\n\n// 她的生日是八月 再不po就十一月了 😝", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 情感对话引入 → 表达信任与感恩 → 幽默补刀结尾\n为什么火: 用真实的闺蜜/同行间双向奔赴的信任感引发共鸣，文案温暖且真诚\n改编角度: 讲述自己带新人或与长期高净值客户之间的双向信任故事，吸引志同道合者加入团队", "my": "当身边的人问你，为什么要把保障都交给同一个顾问。\n很多人以为，买保险看的是公司够不够大，或者广告打得够不够响。\n其实不是。\n真正重要的，是这个顾问懂不懂得帮你的资产做 restructuring，而不是盲目地让你加保单。\n有三个关键方向，你可以直接参考看看。\n第一，检查你的保单能不能在维持原有 coverage 的同时，把 premium 减低。\n这样每个月你才不会有太大的财务负担。\n第二，看能不能缩短 payment term。\n像很多高净值客户，都会选择 for 10 years only 这种方式，把缴费期缩短。\n第三，用你现有的 cash value 来处理。\n比如说，with your existing cash value 233K can settle the half of the premium already。\n这样一来，你的资金运用就会更有弹性。\n以前很多人买保险，都是经纪叫买什么就买什么，结果保单买了一堆，每年还要烦恼怎么应付庞大的 premium。\n用对方法以后，你可以把现有的保单重新整理，不仅 coverage 更好，缴费期也更短。\n如果你也想看看手上的保单能不能做 restructuring，可以直接私信我。\n我会帮你做一个全面的保障诊断。", "tags": "", "bait": false, "type": "Carousel", "likes": -1, "comments": 22, "er": 0.01, "followers": 206143, "date": "2026-10-16", "url": "https://www.instagram.com/p/DejeCGLHyHo/", "video": false, "ratio": 0, "score": 0.03, "status": "未处理", "x": 0.6}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://iafwnqgjrhfhbzvlwijo.supabase.co';
+const ANON = 'sb_publishable_C5FYohLdv3QIdnQYeeV9GA_k8YRbDQ2';
+const STATUSES = ["未处理", "拍摄中", "已处理", "跳过"];
+document.getElementById('updated').textContent = '更新于 2026-12-11 11:46 (GMT+8)';
+const PAGE = 48;
+let shown = PAGE;
+let videoOnly = false;
+let curTab = '全部';
+
+const $ = id => document.getElementById(id);
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+const TRENDS = [["自我成长", 2], ["chalette", 2], ["女性成长", 2], ["自我提升", 2], ["tziaaafamily", 2], ["tziaaachina", 2], ["shengyixtzia", 2]];
+DATA.forEach(d => {
+  d.days = d.date ? Math.max(0, Math.floor((Date.now() - new Date(d.date + 'T00:00:00')) / 864e5)) : null;
+  d.horse = d.followers > 0 && d.followers < 50000 && ((d.x || 0) >= 2 || d.score >= 10);
+});
+const PRESETS = [
+  { k: 'px', icon: 'trend', label: '真爆款 ×2+', f: d => (d.x || 0) >= 2 },
+  { k: 'pn', icon: 'star', label: '近7天', f: d => d.days !== null && d.days <= 7 },
+  { k: 'ph', icon: 'zap', label: '黑马', f: d => d.horse },
+  { k: 'pb', icon: 'magnet', label: '引流帖', f: d => d.bait },
+];
+const presetOn = {};
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// filters
+const comps = [...new Set(DATA.map(d => d.competitor))].sort();
+comps.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = '@'+c; $('fComp').appendChild(o); });
+[...new Set(DATA.map(d => d.tracker))].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; $('fTracker').appendChild(o); });
+
+function matchQ(d) {
+  const q = ($('fSearch').value || '').trim().toLowerCase();
+  return !q || (d.caption + ' ' + (d.tags || '') + ' ' + (d.transcript || '') + ' ' + (d.brk || '') + ' ' + d.competitor).toLowerCase().includes(q);
+}
+
+function basePool() {
+  const t = $('fTracker').value, c = $('fComp').value;
+  return DATA.filter(d => (!t || d.tracker === t) && (!c || d.competitor === c) && (!videoOnly || d.video)
+    && matchQ(d) && PRESETS.every(p => !presetOn[p.k] || p.f(d)));
+}
+
+function filtered() {
+  const s = $('fSort').value;
+  let arr = basePool().filter(d => curTab === '全部' || d.status === curTab);
+  const key = { score:'score', er:'er', comments:'comments', likes:'likes', x:'x' }[s];
+  if (s === 'date') arr.sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  else arr.sort((a,b) => (b[key]||0) - (a[key]||0));
+  return arr;
+}
+
+let dragRec = null;
+
+function renderTabs() {
+  const pool = basePool();
+  const counts = { '全部': pool.length };
+  STATUSES.forEach(s => counts[s] = pool.filter(d => d.status === s).length);
+  $('tabs').innerHTML = '';
+  ['全部', ...STATUSES].forEach(name => {
+    const el = document.createElement('div');
+    el.className = 'tab' + (curTab === name ? ' on' : '') + (name !== '全部' ? ' droppable' : '');
+    el.innerHTML = esc(name) + ' <span class="cnt">' + counts[name] + '</span>';
+    el.onclick = () => { curTab = name; shown = PAGE; render(); };
+    if (name !== '全部') {
+      el.ondragover = e => { if (dragRec) { e.preventDefault(); el.classList.add('over'); } };
+      el.ondragleave = () => el.classList.remove('over');
+      el.ondrop = e => {
+        e.preventDefault(); el.classList.remove('over');
+        const d = byRec[dragRec]; dragRec = null;
+        if (d && d.status !== name) setStatus(d, name);
+      };
+    }
+    $('tabs').appendChild(el);
+  });
+}
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const el = e.target, pid = el.dataset.pid;
+      if (!el.querySelector('iframe')) {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.instagram.com/p/' + pid + '/embed/';
+        f.loading = 'lazy'; f.allow = 'autoplay; encrypted-media';
+        el.appendChild(f);
+      }
+      io.unobserve(el);
+    }
+  });
+}, { rootMargin: '400px' });
+
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' 已移到「' + val + '」', true);
+  } catch (e) {
+    toast('更新失败: ' + e.message + (String(e.message).includes('401') || String(e.message).includes('403') ? ' — 密钥无效?' : ''), false);
+  }
+  render();
+}
+
+function card(d, idx) {
+  const el = document.createElement('div');
+  el.className = 'card' + ((d.x || 0) >= 2 ? ' outlier' : '');
+  el.style.animationDelay = Math.min(idx % PAGE, 14) * 30 + 'ms';
+  el.draggable = true;
+  el.ondragstart = e => {
+    dragRec = d.id;
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('lifting');
+    document.body.classList.add('dragging');
+  };
+  el.ondragend = () => {
+    el.classList.remove('lifting');
+    document.body.classList.remove('dragging');
+    dragRec = null;
+  };
+  const typeIcon = d.video ? 'video' : (d.type === 'Carousel' ? 'layers' : 'image');
+  const days = d.days, horse = d.horse;
+  const ago = days === null ? '' : (days === 0 ? '今天' : days + '天前');
+  const lines = (d.caption || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const hook = lines[0] || '';
+  const tr = (d.transcript && d.transcript !== '(转录失败)' && d.transcript !== '(无口播内容)') ? d.transcript : '';
+  el.innerHTML = `
+    <div class="embed" data-pid="${d.id}"><div class="ph"><svg class="ic"><use href="#i-${typeIcon}"/></svg></div></div>
+    <div class="meta">
+      <div class="row1">
+        <span class="handle" title="拖到上方 tab 即可归类">${I('grip')}</span>
+        <a class="who" href="https://www.instagram.com/${d.competitor}/" target="_blank">@${d.competitor}</a>
+        <span class="badge">${d.type || '-'}</span>
+        ${days !== null && days <= 7 ? '<span class="badge bnew">' + I('star') + '新帖</span>' : ''}
+        ${horse ? '<span class="badge bhorse">' + I('zap') + '黑马</span>' : ''}
+        ${d.bait ? '<span class="badge bbait" title="「留言XX」引流打法 — 评论被引流放大,漏斗设计值得学">' + I('magnet') + '引流</span>' : ''}
+        <span class="date" title="${d.date || ''}">${ago}</span>
+      </div>
+      <div class="nums">
+        <span class="num hot" title="Viral Score">${I('flame')}<b>${d.score}</b></span>
+        ${(d.x || 0) >= 2 ? '<span class="num x" title="是自家平均热度的多少倍">' + I('trend') + '<b>×' + d.x + '</b></span>' : ''}
+        <span class="num er" title="Engagement Rate">${I('pct')}<b>${d.er}%</b></span>
+        <span class="num" title="Likes">${I('heart')}<b>${d.likes > 0 ? fmt(d.likes) : '隐藏'}</b></span>
+        <span class="num" title="Comments">${I('msg')}<b>${fmt(d.comments)}</b></span>
+        <span class="num" title="Followers">${I('users')}<b>${fmt(d.followers)}</b></span>
+      </div>
+      <div class="cap" onclick="this.classList.toggle('open')"></div>
+      ${d.brk ? '<div class="ai" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      ${d.my ? '<div class="mine" onclick="this.classList.toggle(&quot;open&quot;)"></div>' : ''}
+      <div class="srow"><label>状态</label><select class="status btn s${d.status}"></select>
+        <button class="abtn copy" title="复制完整文案">${I('copy')}文案</button>
+        ${tr ? '<button class="abtn mic" title="复制视频口播逐字稿">' + I('mic') + '口播</button>' : ''}
+        ${d.my ? '<button class="abtn minec" title="复制我的改写口播稿(可直接拍)">' + I('mic') + '我的稿</button>' : ''}
+        <button class="abtn brief" title="复制拍摄 Brief(数据+Hook+AI拆解+我的稿+口播稿+文案)">${I('clip')}Brief</button>
+        <a class="abtn" href="${d.url}" target="_blank" title="打开 Instagram 原帖">${I('ext')}</a></div>
+    </div>`;
+  const capEl = el.querySelector('.cap');
+  const restTxt = lines.slice(1).join('\n');
+  capEl.innerHTML = hook ? '<b>' + esc(hook) + '</b>' + (restTxt ? '<br>' + esc(restTxt).replace(/\n/g, '<br>') : '') : '';
+  const aiEl = el.querySelector('.ai');
+  if (aiEl) aiEl.innerHTML = '<b>💡 AI 拆解</b><br>' + esc(d.brk).split(String.fromCharCode(10)).join('<br>');
+  const myEl = el.querySelector('.mine');
+  if (myEl) myEl.innerHTML = '<b>🎬 我的版本(可直接拍)</b><br>' + esc(d.my).split(String.fromCharCode(10)).join('<br>');
+  const sel = el.querySelector('.status');
+  STATUSES.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sel.appendChild(o); });
+  sel.value = d.status;
+  sel.onchange = () => setStatus(d, sel.value);
+  el.querySelector('.copy').onclick = () =>
+    navigator.clipboard.writeText(d.caption || '').then(() => toast('✓ 文案已复制', true));
+  const micBtn = el.querySelector('.mic');
+  if (micBtn) micBtn.onclick = () =>
+    navigator.clipboard.writeText(tr).then(() => toast('✓ 口播稿已复制', true));
+  const mineBtn = el.querySelector('.minec');
+  if (mineBtn) mineBtn.onclick = () =>
+    navigator.clipboard.writeText(d.my).then(() => toast('✓ 我的改写稿已复制', true));
+  el.querySelector('.brief').onclick = () => {
+    const NL = String.fromCharCode(10);
+    const parts = ['🎬 爆款参考 @' + d.competitor + ((d.x || 0) >= 2 ? '(自家平均 ×' + d.x + ')' : ''),
+      '📊 🔥' + d.score + ' | ER ' + d.er + '% | ❤️ ' + (d.likes > 0 ? fmt(d.likes) : '隐藏') +
+      ' | 💬 ' + fmt(d.comments) + ' | 👥 ' + fmt(d.followers) + (ago ? ' | ' + ago : ''),
+      '🔗 ' + d.url, '✍️ Hook: ' + hook];
+    if (d.brk) parts.push('——— AI 拆解 ———', d.brk);
+    if (d.my) parts.push('——— 我的版本(可直接拍)———', d.my);
+    if (tr) parts.push('——— 竞对原口播稿 ———', tr);
+    parts.push('——— 完整文案 ———', d.caption || '');
+    navigator.clipboard.writeText(parts.join(NL)).then(() => toast('✓ Brief 已复制,可直接发给拍摄/剪辑', true));
+  };
+  io.observe(el.querySelector('.embed'));
+  return el;
+}
+
+function render() {
+  renderTabs();
+  const arr = filtered();
+  const grid = $('grid'); grid.innerHTML = '';
+  arr.slice(0, shown).forEach((d, i) => grid.appendChild(card(d, i)));
+  $('empty').style.display = arr.length ? 'none' : '';
+  $('moreWrap').style.display = arr.length > shown ? '' : 'none';
+}
+
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// live status refresh (so weekly-baked page shows current statuses)
+async function refreshStatuses() {
+  applyStatusCache(); render();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    render();
+  } catch (e) {}
+}
+
+['fTracker','fComp','fSort'].forEach(id => $(id).onchange = () => { shown = PAGE; render(); });
+$('fSearch').oninput = () => { shown = PAGE; render(); };
+$('fVideo').onclick = () => { videoOnly = !videoOnly; $('fVideo').classList.toggle('on', videoOnly); shown = PAGE; render(); };
+$('moreBtn').onclick = () => { shown += PAGE; render(); };
+
+// preset quick filters
+$('presets').innerHTML = '<span class="lbl">快筛</span>';
+PRESETS.forEach(p => {
+  const c = document.createElement('span'); c.className = 'chip2';
+  c.innerHTML = I(p.icon) + esc(p.label);
+  c.onclick = () => { presetOn[p.k] = !presetOn[p.k]; c.classList.toggle('on', presetOn[p.k]); shown = PAGE; render(); };
+  $('presets').appendChild(c);
+});
+
+// trending hashtags among outlier posts
+if (TRENDS.length) {
+  $('trends').innerHTML = '<span class="lbl">爆款热词</span>';
+  TRENDS.forEach(([tag, n]) => {
+    const c = document.createElement('span'); c.className = 'chip2';
+    c.textContent = '#' + tag + ' ' + n;
+    c.onclick = () => { $('fSearch').value = $('fSearch').value === tag ? '' : tag; shown = PAGE; render(); };
+    $('trends').appendChild(c);
+  });
+} else { $('trends').style.display = 'none'; }
+
+render();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
