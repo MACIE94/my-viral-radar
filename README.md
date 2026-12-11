@@ -127,6 +127,22 @@ Supabase 左下角 **Settings → API Keys**,复制三样(先放记事本):
 - 🤖 系统每周自动推荐相关账号进 competitors(active 未勾),觉得好就勾
 - 💰 费用:Apify 免费方案每月自带 $5 额度(不用绑卡),7 个竞对实测约 $1.1/月,一般用不完
 
+## 📘 也抓 Facebook 专页
+
+同一个系统也能抓 FB 专页的爆款,跟 IG 一起放在同一个网页(上方 Tracker 下拉可以分开看)。
+
+1. Supabase → SQL Editor,跑 `加竞对.sql`,FB 专页那几行的第二格填 `'FB'`:
+   ```sql
+   insert into competitors (username, tracker, active) values
+     ('nike', 'FB', true)
+   on conflict do nothing;
+   ```
+   账号名 = 专页网址最后那段(`facebook.com/nike` → `nike`)。没有自定义网址的专页,填 `profile.php?id=` 后面那串数字。也可以直接贴专页链接。
+2. 不用加新钥匙,用同一个 `APIFY_TOKEN`。每周一 Sync Content 会先抓 IG,再抓 FB;没有 FB 竞对就自动跳过,不花钱。
+
+> 💡 FB 的「赞」= 所有心情(👍❤️😆…)加起来。只能抓**公开专页**(Page),个人号和私密群组抓不到。
+> 💡 FB 抓取另外计 Apify 费用,竞对多的话留意 Apify 账单。
+
 ## 🎬 我的稿:把爆款改写成你的口播稿(不用改代码)
 
 系统每周除了 AI 拆解,还会把每条爆款**按你的人设、语气、受众和红线**改写成一段 30-60 秒、可以直接对着镜头念的中文口播稿,放在卡片上绿色的「🎬 我的版本」里;点 **我的稿** 一键复制,点 **Brief** 也会一起带上。
